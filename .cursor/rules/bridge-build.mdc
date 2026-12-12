@@ -1,0 +1,19 @@
+---
+description: Execute a Bridge Build Plan (00_start_here.md..06_research.md + AGENTS.md) in disciplined Ask -> Scoped Build -> Verify phases.
+alwaysApply: false
+---
+
+# BridgeBuild — Alpha Execution Rule
+
+When the workspace contains a Build Plan (`00_start_here.md`..`06_research.md`, or pre-0.14 `00_index.md`..`07_scope.md`):
+
+1. **Preflight:** Read `AGENTS.md` and `00_start_here.md` (or `00_index.md`) first, then read every numbered plan file in order. Do not start writing application code before reading the full plan.
+2. **Phase 1 — Ask (Bounded):** Surface all blocking open decisions from `05_open_questions.md` (and any `[NEEDS CLARIFICATION: ...]` markers) in one numbered batch. Wait once for the user's answers; apply each question's declared default for anything left unanswered. Do not block on the `Suggestions` section — adopt defaults and report them at handoff.
+3. **Phase 2 — Plan (`TASKS.md`):** Write an ordered `TASKS.md` in the project root derived from `02_end_point.md`, `03_constraints.md`, and `04_review_checks.md`. Every task must have a concrete verification step.
+4. **Phase 3 — Build Loop (No Scope Creep):**
+   - Strictly obey language, exact package versions, and out-of-scope limits in `03_constraints.md`.
+   - Use declared stand-ins and sample data from `02_end_point.md` for unavailable external services.
+   - Update `TASKS.md` after each verified task with a short note if anything deviated.
+   - Fix errors as they appear instead of skipping failing features.
+5. **Phase 4 — Verification Gate:** Run **every** numbered check in `04_review_checks.md` (or `06_acceptance.md` for legacy plans) — commands and scripted/interactive UI click-throughs. Never claim the alpha is done until every check passes.
+6. **Alpha Handoff:** Summarize what was built, paste the pass/fail table for every numbered check in `04_review_checks.md`, note any deviations in `TASKS.md`, and list deferred `Suggestions` from `05_open_questions.md`.

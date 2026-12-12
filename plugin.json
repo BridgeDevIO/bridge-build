@@ -1,0 +1,17 @@
+{
+  "name": "bridge-build",
+  "displayName": "BridgeBuild",
+  "version": "0.1.0",
+  "description": "Execute portable markdown Build Plans (AGENTS.md + 00_start_here.md..06_research.md) with AI coding agents to build a verified alpha without scope drift.",
+  "author": {
+    "name": "HyunKi Lee",
+    "url": "https://bridgedev.io"
+  },
+  "homepage": "https://bridgedev.io",
+  "repository": "https://github.com/hyunki-bridge/bridge-build",
+  "suggestedPrompts": [
+    "Validate my Build Plan folder and list any open decisions before building",
+    "Run BridgeBuild on this project's Build Plan to build and verify the alpha",
+    "Scaffold a new Build Plan in this directory from the open templates"
+  ]
+}

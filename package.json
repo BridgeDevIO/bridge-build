@@ -1,0 +1,22 @@
+{
+  "name": "bridge-build",
+  "version": "0.1.0",
+  "description": "Cross-tool plugin and open spec for executing markdown Build Plans with AI coding agents.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hyunki-bridge/bridge-build.git"
+  },
+  "homepage": "https://bridgedev.io",
+  "bin": {
+    "bridge-validate-plan": "./scripts/validate-plan.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "validate:example": "node scripts/validate-plan.mjs examples/reading-list-alpha --strict"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

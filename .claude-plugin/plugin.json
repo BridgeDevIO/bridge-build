@@ -1,0 +1,20 @@
+{
+  "name": "bridge-build",
+  "version": "0.1.0",
+  "description": "Execute portable markdown Build Plans (AGENTS.md + 00_start_here.md..06_research.md) with AI coding agents to build a verified alpha without scope drift.",
+  "author": {
+    "name": "HyunKi Lee",
+    "url": "https://bridgedev.io"
+  },
+  "homepage": "https://bridgedev.io",
+  "repository": "https://github.com/hyunki-bridge/bridge-build",
+  "license": "MIT",
+  "keywords": [
+    "agents-md",
+    "build-plan",
+    "spec-driven-development",
+    "coding-agent",
+    "alpha",
+    "bridge"
+  ]
+}
