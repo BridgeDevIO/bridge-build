@@ -8,10 +8,10 @@ Read **`00_start_here.md`** first and follow its instructions before writing cod
 
 1. `00_start_here.md` — how to run this session (Ask → Build → Verify)
 2. `01_starting_point.md` — the idea, target user, and what exists today
-3. `02_end_point.md` — the alpha in detail (core feature, screens, rules, stand-ins, sample data)
+3. `02_end_point.md` — the alpha in detail (core feature, screens, interface/API contract, rules, stand-ins, sample data)
 4. `03_constraints.md` — language, exact packages, and out-of-scope limits
 5. `04_review_checks.md` — numbered checks that decide when the build is done
-6. `05_open_questions.md` — open decisions to ask before building, plus non-blocking suggestions
+6. `05_open_questions.md` — open decisions to ask before building, plus deferred post-alpha ideas
 7. `06_research.md` — why the language and packages were chosen
 
 ## Working Agreement

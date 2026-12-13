@@ -56,7 +56,17 @@ function extractSection(markdown, headingPattern) {
       collected.push(line);
     }
   }
-  return collected.join('\n');
+  return { found: inSection, content: collected.join('\n') };
+}
+
+function extractFirstSection(markdown, headingPatterns) {
+  for (const pattern of headingPatterns) {
+    const match = extractSection(markdown, pattern);
+    if (match.found) {
+      return match.content;
+    }
+  }
+  return '';
 }
 
 function countNumberedItems(text) {
@@ -95,6 +105,7 @@ export function validatePlan(planDir) {
       estimatedTokens: 0,
       reviewChecksCount: 0,
       openDecisionsCount: 0,
+      deferredIdeasCount: 0,
       suggestionsCount: 0,
       clarifications: [],
       errors: [`Directory does not exist: ${resolvedDir}`],
@@ -161,15 +172,19 @@ export function validatePlan(planDir) {
     }
   }
 
-  // Check open questions & suggestions (v0.14+)
+  // Check open decisions & deferred post-alpha ideas (v0.14+, with backward-compatible Suggestions fallback)
   let openDecisionsCount = 0;
-  let suggestionsCount = 0;
+  let deferredIdeasCount = 0;
   if (format === 'v0.14+' && contents.has('05_open_questions.md')) {
     const oq = contents.get('05_open_questions.md');
-    const decisionsSection = extractSection(oq, /^open decisions$/i);
-    const suggestionsSection = extractSection(oq, /^suggestions$/i);
+    const decisionsSection = extractFirstSection(oq, [/^open decisions$/i]);
+    const deferredSection = extractFirstSection(oq, [
+      /^post-alpha ideas\s*\(deferred\)$/i,
+      /^post-alpha ideas$/i,
+      /^suggestions$/i,
+    ]);
     openDecisionsCount = countNumberedItems(decisionsSection);
-    suggestionsCount = countNumberedItems(suggestionsSection);
+    deferredIdeasCount = countNumberedItems(deferredSection);
   }
 
   // Scan all present files for [NEEDS CLARIFICATION: ...] and unfilled template placeholders
@@ -207,7 +222,8 @@ export function validatePlan(planDir) {
     estimatedTokens,
     reviewChecksCount,
     openDecisionsCount,
-    suggestionsCount,
+    deferredIdeasCount,
+    suggestionsCount: deferredIdeasCount,
     clarifications,
     errors,
     warnings,
@@ -224,7 +240,7 @@ function printHumanReport(result) {
   console.log(`Review checks:    ${result.reviewChecksCount}`);
   if (result.format === 'v0.14+') {
     console.log(`Open decisions:   ${result.openDecisionsCount} (Phase 1 Ask)`);
-    console.log(`Suggestions:      ${result.suggestionsCount} (Non-blocking)`);
+    console.log(`Deferred ideas:   ${result.deferredIdeasCount} (Post-Alpha, non-blocking)`);
   }
   console.log(`Clarifications:   ${result.clarifications.length}`);
 

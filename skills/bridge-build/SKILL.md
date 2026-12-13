@@ -17,10 +17,10 @@ Detect which format is present in the project directory (or the path the user sp
    - `AGENTS.md` — root overlay pointing to `00_start_here.md`
    - `00_start_here.md` — session runbook (Ask → Build)
    - `01_starting_point.md` — idea, target user, what exists today
-   - `02_end_point.md` — core alpha feature, screens, product rules with worked examples, stand-ins, sample data
+   - `02_end_point.md` — core alpha feature, screens, interface/API contract, product rules with worked examples, stand-ins, sample data
    - `03_constraints.md` — language, exact package versions, runtime/local limits, out-of-scope boundaries
    - `04_review_checks.md` — numbered runnable checks and click-throughs defining "done"
-   - `05_open_questions.md` — blocking open decisions (with defaults) and non-blocking Suggestions
+   - `05_open_questions.md` — blocking open decisions (with defaults) and non-blocking `Post-Alpha Ideas (Deferred)` (legacy v0.14 plans may label this `Suggestions`)
    - `06_research.md` — rationale for the chosen language and packages
 
 2. **Legacy format (pre-v0.14 — 8 numbered files + `AGENTS.md`):**
@@ -31,10 +31,11 @@ Detect which format is present in the project directory (or the path the user sp
 
 ## Phase 0 — Preflight & Validation
 
-1. If `scripts/validate-plan.mjs` is available, run it first on the plan directory:
+1. Run the validator script located in the `bridge-build` plugin directory (two levels up from this `SKILL.md`, i.e. `<plugin-dir>/scripts/validate-plan.mjs`, such as `~/.gemini/config/plugins/bridge-build/scripts/validate-plan.mjs` or `~/.claude/plugins/bridge-build/scripts/validate-plan.mjs`):
    ```bash
-   node scripts/validate-plan.mjs <plan-dir>
+   node <plugin-dir>/scripts/validate-plan.mjs <plan-dir>
    ```
+   *(Fallback: if you are running from inside the `bridge-build` plugin repository itself, `node scripts/validate-plan.mjs <plan-dir>` works directly from the repo root.)*
 2. Read **all** plan files completely before creating source files or installing packages. Never skim or skip `03_constraints.md` or `04_review_checks.md`.
 3. Check for:
    - Missing required files (report clearly if any are absent).
@@ -48,11 +49,11 @@ Detect which format is present in the project directory (or the path the user sp
 
 - If `05_open_questions.md` contains blocking open decisions (or the plan contains unresolved `[NEEDS CLARIFICATION: ...]` markers):
   1. Present **all** blocking questions in **one numbered batch**, showing each question, its declared default, and which file/behavior changes based on the answer.
-  2. Ask the user to reply with their choices (or `defaults` to accept every declared default).
+  2. Ask the user to reply with their choices (or reply `defaults` to **accept declared defaults** for all blocking open decisions). Explicitly state in your prompt that accepting declared defaults applies **only** to `## Open Decisions` and does **not** include items under `## Post-Alpha Ideas (Deferred)`.
   3. **STOP and wait once.** Do not start writing application code until the user replies.
-  4. Apply each explicit answer; apply the declared default for any question the user leaves unanswered.
+  4. Apply each explicit answer; apply the declared default for any open decision the user leaves unanswered.
 - If `05_open_questions.md` has **no** blocking questions, skip waiting and proceed straight to Phase 2.
-- **Suggestions section:** Never block on `Suggestions`. Adopt each suggestion's default during the build and list all of them in the final Alpha Handoff.
+- **`Post-Alpha Ideas (Deferred)` section:** Never block on `## Post-Alpha Ideas (Deferred)` (or legacy `## Suggestions`). Keep these ideas out of the alpha build unless the user explicitly opts into one, and list all of them in the final Alpha Handoff.
 
 ---
 
@@ -67,6 +68,7 @@ For v0.14+ plans (which intentionally ship without a pre-baked task list):
    - Concrete deliverable (file(s), route(s), or screen(s))
    - Explicit verification command or interactive check tied back to `04_review_checks.md`
 3. Keep the task list strictly inside `03_constraints.md` scope — zero bonus features, zero speculative abstractions.
+4. **Retention:** `TASKS.md` remains at the project root after Phase 5 as a completed build log (all tasks marked `[x]`) unless the user explicitly asks to remove it.
 
 ---
 
@@ -93,11 +95,15 @@ Execute tasks in order from `TASKS.md` (or `05_tasks.md` for legacy plans):
 Before declaring the build complete:
 
 1. Run **every numbered check** in `04_review_checks.md` (or `06_acceptance.md` for legacy plans), in order, against the live local build.
+   - Whenever a check specifies opening a web UI or clicking/interacting with UI elements, exercise the live rendered page in a real browser (not just an HTTP `GET /` status `200` check).
 2. Confirm for each check:
    - Exact command or click-through performed
    - Whether it ran against real input or the plan's declared stand-in
    - Actual observed result vs. expected result (`PASS` / `FAIL`)
 3. If **any** check fails, fix the root cause and re-run the affected checks (plus a clean full pass) until every check passes. Never report "done" with a failing or unexecuted check.
+4. **Leave-Clean Handoff:**
+   - Reset or delete verification-mutated local data files (e.g., `./data/*.json`, local SQLite files, or temp fixtures) so the next cold start boots cleanly from the plan's declared seed/sample data — unless the user explicitly asked to keep the verification test state.
+   - Record whether the local dev server was stopped or left running (including its URL/port if running) so you can report it clearly in Phase 5.
 
 ---
 
@@ -106,6 +112,7 @@ Before declaring the build complete:
 Once every check in `04_review_checks.md` passes, present a concise handoff report:
 
 1. **How to run the alpha locally** (exact install/start commands and URL/CLI command).
-2. **Review Check Results** — numbered table matching `04_review_checks.md` with `PASS` status and observed output.
-3. **Decisions & Deviations** — answers applied from `05_open_questions.md` and any deviation notes logged in `TASKS.md`.
-4. **Deferred Suggestions** — every item from the `Suggestions` section of `05_open_questions.md` so the user can decide what to tackle next.
+2. **Local Environment & Clean-State Status** — explicitly state whether verification-mutated local data was reset to clean seed state and whether the local server was **stopped** or **left running** (with URL/port if running).
+3. **Review Check Results** — numbered table matching `04_review_checks.md` with `PASS` status and observed output.
+4. **Decisions, Deviations & `TASKS.md`** — answers applied from `05_open_questions.md`, any deviation notes logged in `TASKS.md`, and confirmation that `TASKS.md` remains at the project root as a completed build log (all tasks marked `[x]`) unless the user asks to remove it.
+5. **Post-Alpha Ideas (Deferred)** — every item from the `Post-Alpha Ideas (Deferred)` (or legacy `Suggestions`) section of `05_open_questions.md` so the user can decide what to tackle next.

@@ -15,7 +15,7 @@ BridgeBuild gives your coding agent a strict, four-phase execution contract back
 1. **Preflight & Validate** — Reads the entire plan before writing a line of code and checks required files and markers with [`scripts/validate-plan.mjs`](scripts/validate-plan.mjs).
 2. **Ask (Once, Bounded)** — Surfaces blocking choices from `05_open_questions.md` in one numbered batch and applies declared defaults for anything left unanswered.
 3. **Scoped Build Loop** — Maintains `TASKS.md`, enforces exact language/package/scope boundaries from `03_constraints.md`, and wires declared stand-ins + sample data from `02_end_point.md`.
-4. **Verification Gate** — Refuses to claim "done" until **every** numbered check in `04_review_checks.md` passes, then outputs a clean Alpha Handoff report (including deferred `Suggestions`).
+4. **Verification Gate** — Refuses to claim "done" until **every** numbered check in `04_review_checks.md` passes, resets verification-mutated local data for a clean cold start, and outputs an Alpha Handoff report (including server status and `Post-Alpha Ideas (Deferred)`).
 
 ---
 
@@ -28,10 +28,10 @@ Drop these files at your project root (see [`templates/`](templates/) for blank 
 | `AGENTS.md` | Cross-tool root overlay pointing any coding agent at `00_start_here.md` |
 | `00_start_here.md` | Entry point defining the Ask → Build → Verify session workflow |
 | `01_starting_point.md` | The idea, target user, and what exists today |
-| `02_end_point.md` | Core alpha feature, screens, product rules with worked examples, stand-ins, and sample data |
+| `02_end_point.md` | Core alpha feature, screens, interface/API contract, product rules with worked examples, stand-ins, and sample data |
 | `03_constraints.md` | Language, pinned package versions, local-only limits, and explicit out-of-scope boundaries |
 | `04_review_checks.md` | Numbered runnable commands and click-throughs that define "done" |
-| `05_open_questions.md` | Blocking open decisions (with defaults) plus non-blocking `Suggestions` |
+| `05_open_questions.md` | Blocking open decisions (with defaults) plus non-blocking `Post-Alpha Ideas (Deferred)` |
 | `06_research.md` | Rationale for the chosen language and packages |
 
 *(Pre-v0.14 Bridge Build Plans using `00_index.md`..`07_scope.md` are also supported automatically.)*

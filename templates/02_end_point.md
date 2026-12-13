@@ -15,6 +15,16 @@
 - What is shown: <Elements, fields, states>
 - Actions: <Buttons and state transitions>
 
+## Interface / API Contract
+
+<!-- Declare every HTTP route, CLI command, method, and expected status/exit code referenced in 04_review_checks.md. -->
+
+| Method / Command | Route / Target | Request / Input | Expected Status & Response |
+|---|---|---|---|
+| `GET` | `/<resource>` | None | `200` JSON list of items |
+| `POST` | `/<resource>` | `<JSON fields>` | `201` created; `200` merged/updated (if idempotent); `400` validation error |
+| `PATCH` | `/<resource>/:id` | `<Partial update>` | `200` updated item; `400` invalid input; `404` not found |
+
 ## Product Rules (With Worked Examples)
 
 1. **<Rule Name>:** <Exact deterministic rule.>

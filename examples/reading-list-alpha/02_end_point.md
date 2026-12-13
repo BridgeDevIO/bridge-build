@@ -12,6 +12,15 @@ Capture a book recommendation (title, author, recommender/source, and short note
 - **Book list:** Sorted by `sources.length` descending, then `updatedAt` descending. Each card shows:
   - Title, Author, Recommendation count badge (e.g., `2 recs`), Status dropdown (`queued` / `reading` / `finished`), and expandable list of source attributions (`source` + `note` + date).
 
+## Interface / API Contract
+
+| Method | Route | Request Body | Expected Status & Response |
+|---|---|---|---|
+| `GET` | `/` | None | `200` HTML Queue View UI |
+| `GET` | `/api/books` | None | `200` JSON array of books sorted by `sources.length` desc, then `updatedAt` desc |
+| `POST` | `/api/books` | `{ title, author?, source, note? }` | `201` new book created; `200` merged into existing book (normalized title match, appends to `sources`, book count unchanged); `400` `{ "error": "Title and source are required." }` when `title` or `source` is blank (`./data/books.json` unchanged) |
+| `PATCH` | `/api/books/:id` | `{ status }` (`queued` \| `reading` \| `finished`) | `200` updated book persisted to `./data/books.json`; `400` invalid status; `404` unknown book ID |
+
 ## Product Rules (With Worked Examples)
 
 1. **Duplicate Merging by Normalized Title:** Normalize titles by lowercasing, trimming whitespace, removing punctuation (`.,:;!?"'`), and collapsing multiple spaces. If a book with the same normalized title already exists, append the new `{ source, note, addedAt }` entry to `book.sources` instead of creating a duplicate card.
