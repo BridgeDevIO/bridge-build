@@ -31,11 +31,11 @@ Detect which format is present in the project directory (or the path the user sp
 
 ## Phase 0 — Preflight & Validation
 
-1. Run the bundled validator script located alongside this `SKILL.md` at `<skill-dir>/scripts/validate-plan.mjs` (works for standalone `npx skills add` installs as well as full Antigravity/Claude Code plugin installs):
+1. If the bundled validator script (`<skill-dir>/scripts/validate-plan.mjs`, or `<repo-root>/scripts/validate-plan.mjs`) is present, run it first:
    ```bash
    node <skill-dir>/scripts/validate-plan.mjs <plan-dir>
    ```
-   *(Fallback from inside the `bridge-build` repo root: `node scripts/validate-plan.mjs <plan-dir>`.)*
+   *(In markdown-only plugin directory installs without local scripts, perform the same required-file, check-count, missing-default, clarification-marker, and localhost-port checks directly while reading all plan files.)*
 2. Read **all** plan files completely before creating source files or installing packages. Never skim or skip `03_constraints.md` or `04_review_checks.md`.
 3. Check for:
    - Missing required files or validator warnings (missing defaults, localhost port mismatches between `03_constraints.md` and `04_review_checks.md`).

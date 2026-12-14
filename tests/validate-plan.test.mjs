@@ -320,9 +320,9 @@ test('all plugin manifests declare the exact same SemVer version', () => {
       'plugins/claude-bridge-build SKILL.md drifted from canonical skills/bridge-build/SKILL.md'
     );
     assert.equal(
-      fs.readFileSync(path.join(claudeBundleDir, 'skills', 'bridge-build', 'scripts', 'validate-plan.mjs'), 'utf8'),
-      fs.readFileSync(SKILL_VALIDATOR_PATH, 'utf8'),
-      'plugins/claude-bridge-build validate-plan.mjs drifted from canonical skills/bridge-build/scripts/validate-plan.mjs'
+      fs.existsSync(path.join(claudeBundleDir, 'skills', 'bridge-build', 'scripts')),
+      false,
+      'plugins/claude-bridge-build must stay markdown/JSON/image-only for Anthropic Directory compliance'
     );
   }
 });
