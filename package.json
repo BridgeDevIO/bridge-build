@@ -1,6 +1,6 @@
 {
   "name": "bridge-build",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Cross-tool plugin and open spec for executing markdown Build Plans with AI coding agents.",
   "type": "module",
   "license": "MIT",

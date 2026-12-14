@@ -1,6 +1,6 @@
 {
   "name": "bridge-build",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Execute portable markdown Build Plans (AGENTS.md + 00_start_here.md..06_research.md) with AI coding agents to build a verified alpha without scope drift.",
   "author": {
     "name": "HyunKi Lee",

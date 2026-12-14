@@ -6,7 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+
 ### Added
+- Official Bridge plugin icon (`.claude-plugin/icon.png`, 1024×1024 PNG) for Claude Code plugin directory readiness.
 - Self-contained validator bundled at `skills/bridge-build/scripts/validate-plan.mjs` so standalone `npx skills add hyunki-bridge/bridge-build` installs work without external repository files.
 - Support in `validate-plan.mjs` for Bridge v0.18+ heading-style checks (`### Check N`) and open decisions (`### Question N`), missing-`Default` ambiguity warnings, and cross-file `localhost:<port>` mismatch warnings between `03_constraints.md` and `04_review_checks.md`.
 - Manifest SemVer parity test across `package.json`, `plugin.json`, `.claude-plugin/plugin.json`, and `.claude-plugin/marketplace.json`.
