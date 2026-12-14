@@ -114,6 +114,6 @@ Once every check in `04_review_checks.md` passes, present a concise handoff repo
 
 1. **How to run the alpha locally** (exact install/start commands and URL/CLI command).
 2. **Local Environment & Clean-State Status** — explicitly state whether verification-mutated local data was reset to clean seed state and whether the local server was **stopped** or **left running** (with URL/port if running).
-3. **Review Check Results** — numbered table matching `04_review_checks.md` with `PASS` status and observed output.
+3. **Review Check Results** — numbered table matching `04_review_checks.md` with `PASS` status (or literal vs. rule-verified status if a spec contradiction was logged under Deviations) and observed output.
 4. **Decisions, Deviations & `TASKS.md`** — answers applied from `05_open_questions.md`, any deviation notes logged in `TASKS.md`, and confirmation that `TASKS.md` remains at the project root as a completed build log (all tasks marked `[x]`) unless the user asks to remove it.
 5. **Post-Alpha Ideas (Deferred)** — every item from the `Post-Alpha Ideas (Deferred)` (or legacy `Suggestions`) section of `05_open_questions.md` so the user can decide what to tackle next.

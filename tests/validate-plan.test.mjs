@@ -208,6 +208,71 @@ test('validator supports Bridge v0.18+ heading-style ### Check N and ### Questio
   }
 });
 
+test('validator supports Bridge v0.18+ heading-style ### Idea N and ### Suggestion N under deferred sections', () => {
+  const ideaDir = createV014Fixture({
+    '05_open_questions.md': [
+      '# Open questions',
+      '',
+      '## Open decisions',
+      '',
+      '### Question 1 (`q_port`)',
+      'Default: 8000',
+      '',
+      '## Post-Alpha Ideas (Deferred)',
+      '',
+      '### Idea 1 (`idea_csv`)',
+      '1. Add CSV export button.',
+      '2. Download books.csv.',
+      '',
+      '### Idea 2 (`idea_tags`)',
+      'Add genre tags.',
+    ].join('\n'),
+  });
+
+  const suggestionDir = createV014Fixture({
+    '05_open_questions.md': [
+      '# Open questions',
+      '',
+      '## Open decisions',
+      '',
+      '1. **Port?**',
+      '   - **Default:** 8000',
+      '',
+      '## Suggestions',
+      '',
+      '### Suggestion 1 (`sug_dark`)',
+      'Add dark mode toggle.',
+      '',
+      '### Suggestion 2 (`sug_print`)',
+      'Add printable view.',
+      '',
+      '### Suggestion 3 (`sug_notes`)',
+      'Add markdown notes.',
+    ].join('\n'),
+  });
+
+  try {
+    const ideaRes = validatePlan(ideaDir);
+    assert.equal(ideaRes.ok, true);
+    assert.equal(ideaRes.openDecisionsCount, 1);
+    assert.equal(ideaRes.missingDefaultsCount, 0);
+    assert.equal(ideaRes.deferredIdeasCount, 2);
+    assert.equal(ideaRes.suggestionsCount, 2);
+    assert.equal(ideaRes.warnings.length, 0);
+
+    const sugRes = validatePlan(suggestionDir);
+    assert.equal(sugRes.ok, true);
+    assert.equal(sugRes.openDecisionsCount, 1);
+    assert.equal(sugRes.missingDefaultsCount, 0);
+    assert.equal(sugRes.deferredIdeasCount, 3);
+    assert.equal(sugRes.suggestionsCount, 3);
+    assert.equal(sugRes.warnings.length, 0);
+  } finally {
+    fs.rmSync(ideaDir, { recursive: true, force: true });
+    fs.rmSync(suggestionDir, { recursive: true, force: true });
+  }
+});
+
 test('validator warns when open decisions omit a declared Default', () => {
   const dir = createV014Fixture({
     '05_open_questions.md': [

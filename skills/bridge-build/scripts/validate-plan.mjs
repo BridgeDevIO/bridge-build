@@ -37,7 +37,7 @@ const QUESTION_HEADING_RE = /^#{2,4}\s+Question\s+\d+\b/i;
 const DEFERRED_HEADING_RE = /^#{2,4}\s+(?:Idea|Suggestion)\s+\d+\b/i;
 const NUMBERED_ITEM_RE = /^\s*\d+\.\s+\S/;
 const TOP_LEVEL_NUMBERED_RE = /^\d+\.\s+\S/;
-const DEFAULT_LINE_RE = /^\s*[-*]\s*(?:\*\*)?Default\b/im;
+const DEFAULT_LINE_RE = /^\s*(?:[-*]\s*(?:\*\*)?Default\b|(?:\*\*)?Default(?:\*\*)?\s*[,:])/im;
 const LOCAL_PORT_RE = /(?:localhost|127\.0\.0\.1):(\d{2,5})\b/gi;
 
 function extractSection(markdown, headingPattern) {
