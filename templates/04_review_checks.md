@@ -1,6 +1,7 @@
 # Review Checks
 
-Every numbered check below must pass before the alpha is considered done.
+Every check below must pass before the alpha is considered done.
+<!-- Use numbered items (`1. ...`) or `### Check N` headings. Keep localhost ports, routes, and element IDs aligned with 02_end_point.md and 03_constraints.md. -->
 
 1. **Build & Type Check** *(real input)*
    - Run: `<e.g., npm run build>`

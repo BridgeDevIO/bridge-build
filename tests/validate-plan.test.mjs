@@ -9,6 +9,25 @@ import { validatePlan, V014_FILES, LEGACY_FILES } from '../scripts/validate-plan
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VALIDATOR_PATH = path.join(ROOT, 'scripts', 'validate-plan.mjs');
+const SKILL_VALIDATOR_PATH = path.join(ROOT, 'skills', 'bridge-build', 'scripts', 'validate-plan.mjs');
+
+function createV014Fixture(overrides = {}) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bridge-v014-'));
+  for (const file of V014_FILES) {
+    let body = `# ${file}\n\nSample specification content for v0.14+ format testing.\n`;
+    if (file === 'AGENTS.md') body = '# Project\n\nRead `00_start_here.md` first.\n';
+    if (file === '03_constraints.md') body = '# Constraints\n\nServes on http://localhost:8000.\n';
+    if (file === '04_review_checks.md') body = '# Review Checks\n\n1. **Smoke test** — Open http://localhost:8000 and exit 0.\n';
+    if (file === '05_open_questions.md') {
+      body = '# Open Questions\n\n## Open Decisions\n\n1. **Port?**\n   - **Default:** 8000\n\n## Post-Alpha Ideas (Deferred)\n\n1. **Dark mode**\n';
+    }
+    if (Object.prototype.hasOwnProperty.call(overrides, file)) {
+      body = overrides[file];
+    }
+    fs.writeFileSync(path.join(tmp, file), body, 'utf8');
+  }
+  return tmp;
+}
 
 test('worked example reading-list-alpha passes cleanly with zero errors, zero warnings, and <3500 tokens', () => {
   const res = validatePlan(path.join(ROOT, 'examples', 'reading-list-alpha'));
@@ -138,5 +157,149 @@ test('worked example 02_end_point.md Interface / API Contract covers all endpoin
   assert.ok(/^##\s+Interface \/ API Contract\s*$/m.test(endpointDoc));
   for (const required of ['GET', 'POST', 'PATCH', '/api/books', '/api/books/:id', '`200`', '`201`', '`400`']) {
     assert.ok(endpointDoc.includes(required), `Missing ${required} in 02_end_point.md`);
+  }
+});
+
+test('validator supports Bridge v0.18+ heading-style ### Check N and ### Question N without double-counting sublists', () => {
+  const dir = createV014Fixture({
+    '04_review_checks.md': [
+      '# Review checks',
+      '',
+      '### Check 1 (`chk_seed`)',
+      '',
+      'Steps:',
+      '1. Delete local file.',
+      '2. Open http://localhost:8000.',
+      '',
+      '### Check 2 (`chk_add`)',
+      '',
+      'Steps:',
+      'Open http://localhost:8000 and submit form.',
+    ].join('\n'),
+    '05_open_questions.md': [
+      '# Open questions',
+      '',
+      '## Open decisions',
+      '',
+      '### Question 1 (`q_dates`)',
+      '',
+      'Allow future dates?',
+      '- Default, if the user leaves it unanswered: Disallow future dates.',
+      '- What changes with the answer: validation rule',
+      '',
+      '### Question 2 (`gap1`)',
+      '',
+      'Tie-breaker order?',
+      '- Default, if the user leaves it unanswered: Sort alphabetically.',
+    ].join('\n'),
+  });
+
+  try {
+    const res = validatePlan(dir);
+    assert.equal(res.ok, true);
+    assert.equal(res.reviewChecksCount, 2);
+    assert.equal(res.openDecisionsCount, 2);
+    assert.equal(res.missingDefaultsCount, 0);
+    assert.equal(res.portMismatch, null);
+    assert.equal(res.errors.length, 0);
+    assert.equal(res.warnings.length, 0);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('validator warns when open decisions omit a declared Default', () => {
+  const dir = createV014Fixture({
+    '05_open_questions.md': [
+      '# Open questions',
+      '',
+      '## Open decisions',
+      '',
+      '### Question 1 (`q_with_default`)',
+      '- Default, if the user leaves it unanswered: Use SQLite.',
+      '',
+      '### Question 2 (`q_missing_default`)',
+      'Should we support dark mode or light mode?',
+    ].join('\n'),
+  });
+
+  try {
+    const res = validatePlan(dir);
+    assert.equal(res.ok, true);
+    assert.equal(res.openDecisionsCount, 2);
+    assert.equal(res.missingDefaultsCount, 1);
+    assert.ok(res.warnings.some((w) => /missing a declared Default/i.test(w)));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('validator warns on localhost port mismatch between 03_constraints.md and 04_review_checks.md', () => {
+  const mismatchDir = createV014Fixture({
+    '03_constraints.md': '# Constraints\n\nServes on http://localhost:8000.\n',
+    '04_review_checks.md': '# Review checks\n\n### Check 1 (`chk_ui`)\n\nOpen http://localhost:8080/.\n',
+  });
+  const matchedDir = createV014Fixture({
+    '03_constraints.md': '# Constraints\n\nServes on http://127.0.0.1:5000.\n',
+    '04_review_checks.md': '# Review checks\n\n### Check 1 (`chk_ui`)\n\nOpen http://localhost:5000/.\n',
+  });
+
+  try {
+    const mis = validatePlan(mismatchDir);
+    assert.equal(mis.ok, true);
+    assert.deepEqual(mis.portMismatch, { constraints: ['8000'], reviewChecks: ['8080'] });
+    assert.ok(mis.warnings.some((w) => /Port mismatch:.*8000.*8080/i.test(w)));
+
+    const misJson = JSON.parse(execFileSync(process.execPath, [SKILL_VALIDATOR_PATH, mismatchDir, '--json'], { encoding: 'utf8' }));
+    assert.equal(misJson.ok, true);
+    assert.equal(misJson.strictPassed, false);
+
+    const ok = validatePlan(matchedDir);
+    assert.equal(ok.ok, true);
+    assert.equal(ok.portMismatch, null);
+    assert.equal(ok.warnings.length, 0);
+  } finally {
+    fs.rmSync(mismatchDir, { recursive: true, force: true });
+    fs.rmSync(matchedDir, { recursive: true, force: true });
+  }
+});
+
+test('standalone skills/bridge-build copy runs validator identically to repo root wrapper with zero parent dependencies', () => {
+  const standaloneDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bridge-standalone-skill-'));
+  try {
+    fs.cpSync(path.join(ROOT, 'skills', 'bridge-build'), standaloneDir, { recursive: true });
+    const standaloneScript = path.join(standaloneDir, 'scripts', 'validate-plan.mjs');
+    assert.equal(fs.existsSync(standaloneScript), true);
+
+    const exampleDir = path.join(ROOT, 'examples', 'reading-list-alpha');
+    const rootOut = execFileSync(process.execPath, [VALIDATOR_PATH, exampleDir, '--json'], { encoding: 'utf8' });
+    const skillOut = execFileSync(process.execPath, [SKILL_VALIDATOR_PATH, exampleDir, '--json'], { encoding: 'utf8' });
+    const standaloneOut = execFileSync(process.execPath, [standaloneScript, exampleDir, '--json'], { encoding: 'utf8' });
+
+    assert.equal(skillOut, rootOut);
+    assert.equal(standaloneOut, rootOut);
+    const parsed = JSON.parse(standaloneOut);
+    assert.equal(parsed.strictPassed, true);
+  } finally {
+    fs.rmSync(standaloneDir, { recursive: true, force: true });
+  }
+});
+
+test('all plugin manifests declare the exact same SemVer version', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const agy = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugin.json'), 'utf8'));
+  const claude = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude-plugin', 'plugin.json'), 'utf8'));
+
+  assert.equal(agy.version, pkg.version, 'plugin.json version drifted from package.json');
+  assert.equal(claude.version, pkg.version, '.claude-plugin/plugin.json version drifted from package.json');
+
+  const marketplacePath = path.join(ROOT, '.claude-plugin', 'marketplace.json');
+  if (fs.existsSync(marketplacePath)) {
+    const mp = JSON.parse(fs.readFileSync(marketplacePath, 'utf8'));
+    for (const entry of mp.plugins ?? []) {
+      if (entry.version) {
+        assert.equal(entry.version, pkg.version, '.claude-plugin/marketplace.json plugin version drifted from package.json');
+      }
+    }
   }
 });

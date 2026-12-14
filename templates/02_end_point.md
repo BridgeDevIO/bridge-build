@@ -17,7 +17,7 @@
 
 ## Interface / API Contract
 
-<!-- Declare every HTTP route, CLI command, method, and expected status/exit code referenced in 04_review_checks.md. -->
+<!-- Declare every HTTP route, CLI command, DOM element ID/selector, method, and expected status/exit code referenced in 04_review_checks.md. -->
 
 | Method / Command | Route / Target | Request / Input | Expected Status & Response |
 |---|---|---|---|
@@ -39,7 +39,7 @@
 
 ## Sample Data
 
-<!-- Concrete seed records loaded on first run so the alpha is immediately usable and testable. -->
+<!-- Concrete seed records loaded on first run so the alpha is immediately usable and testable. For date-sensitive apps, use relative dates or a declared date stand-in. -->
 ```json
 [
   {

@@ -31,17 +31,16 @@ Detect which format is present in the project directory (or the path the user sp
 
 ## Phase 0 — Preflight & Validation
 
-1. Run the validator script located in the `bridge-build` plugin directory (two levels up from this `SKILL.md`, i.e. `<plugin-dir>/scripts/validate-plan.mjs`, such as `~/.gemini/config/plugins/bridge-build/scripts/validate-plan.mjs` or `~/.claude/plugins/bridge-build/scripts/validate-plan.mjs`):
+1. Run the bundled validator script located alongside this `SKILL.md` at `<skill-dir>/scripts/validate-plan.mjs` (works for standalone `npx skills add` installs as well as full Antigravity/Claude Code plugin installs):
    ```bash
-   node <plugin-dir>/scripts/validate-plan.mjs <plan-dir>
+   node <skill-dir>/scripts/validate-plan.mjs <plan-dir>
    ```
-   *(Fallback: if you are running from inside the `bridge-build` plugin repository itself, `node scripts/validate-plan.mjs <plan-dir>` works directly from the repo root.)*
+   *(Fallback from inside the `bridge-build` repo root: `node scripts/validate-plan.mjs <plan-dir>`.)*
 2. Read **all** plan files completely before creating source files or installing packages. Never skim or skip `03_constraints.md` or `04_review_checks.md`.
 3. Check for:
-   - Missing required files (report clearly if any are absent).
-   - Blocking questions in `05_open_questions.md`.
-   - Inline `[NEEDS CLARIFICATION: ...]` markers anywhere in the plan files.
-   - Exact pinned versions and out-of-scope rules in `03_constraints.md`.
+   - Missing required files or validator warnings (missing defaults, localhost port mismatches between `03_constraints.md` and `04_review_checks.md`).
+   - Blocking questions in `05_open_questions.md` (numbered items or `### Question N` headings) and inline `[NEEDS CLARIFICATION: ...]` markers.
+   - Exact pinned versions and out-of-scope rules in `03_constraints.md`, plus any DOM selectors, routes, or function signatures referenced only in `04_review_checks.md`.
 
 ---
 
@@ -53,7 +52,7 @@ Detect which format is present in the project directory (or the path the user sp
   3. **STOP and wait once.** Do not start writing application code until the user replies.
   4. Apply each explicit answer; apply the declared default for any open decision the user leaves unanswered.
 - If `05_open_questions.md` has **no** blocking questions, skip waiting and proceed straight to Phase 2.
-- **`Post-Alpha Ideas (Deferred)` section:** Never block on `## Post-Alpha Ideas (Deferred)` (or legacy `## Suggestions`). Keep these ideas out of the alpha build unless the user explicitly opts into one, and list all of them in the final Alpha Handoff.
+- **`Post-Alpha Ideas (Deferred)` section (Precedence):** Never block on `## Post-Alpha Ideas (Deferred)` (or legacy `## Suggestions`). Even if a generated `00_start_here.md` tells you to apply defaults to "suggestions", `BridgeBuild` keeps deferred/post-alpha items out of the alpha build unless the user explicitly opts into one, and lists them in the final Alpha Handoff.
 
 ---
 
@@ -83,6 +82,7 @@ Execute tasks in order from `TASKS.md` (or `05_tasks.md` for legacy plans):
 2. **Use declared stand-ins and sample data (`02_end_point.md`):**
    - Whenever the plan specifies a stand-in (mock API, seeded local file, deterministic stub) for a paid service or hardware input, implement that exact stand-in and load the plan's sample data so every screen works out of the box locally.
 3. **Verify every task before marking it done:**
+   - Run commands inside the plan's declared runtime/venv (e.g., `.venv`) and adapt POSIX-only shell syntax (`rm -f`, `python3`) cleanly on Windows/PowerShell without altering check semantics (log the OS adaptation in `TASKS.md`).
    - Run the task's check, fix errors immediately, and update `TASKS.md` (`[x]` + optional one-line deviation note).
    - Exercise every button, form, route, and state transition you implement — do not leave stubbed handlers or dead buttons.
 4. **Stay within scope:**
@@ -100,8 +100,9 @@ Before declaring the build complete:
    - Exact command or click-through performed
    - Whether it ran against real input or the plan's declared stand-in
    - Actual observed result vs. expected result (`PASS` / `FAIL`)
-3. If **any** check fails, fix the root cause and re-run the affected checks (plus a clean full pass) until every check passes. Never report "done" with a failing or unexecuted check.
-4. **Leave-Clean Handoff:**
+3. If **any** check fails due to an implementation bug, fix the root cause and re-run the affected checks (plus a clean full pass) until every check passes. Never report "done" with an unexecuted check or an unfixed code defect.
+4. **Spec Contradiction Integrity Rule:** If a check in `04_review_checks.md` directly contradicts `02_end_point.md` invariants (e.g., an impossible arithmetic expectation or conflicting localhost port), do **not** corrupt valid product rules to force a literal pass. Preserve `02_end_point.md` correctness, probe `127.0.0.1` cleanly if `localhost` hits IPv6 fallback quirks, report both literal and rule-verified results honestly in Phase 5, and log the exact spec defect under Deviations.
+5. **Leave-Clean Handoff:**
    - Reset or delete verification-mutated local data files (e.g., `./data/*.json`, local SQLite files, or temp fixtures) so the next cold start boots cleanly from the plan's declared seed/sample data — unless the user explicitly asked to keep the verification test state.
    - Record whether the local dev server was stopped or left running (including its URL/port if running) so you can report it clearly in Phase 5.
 
