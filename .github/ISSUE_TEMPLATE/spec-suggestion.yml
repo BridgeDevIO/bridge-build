@@ -1,0 +1,23 @@
+name: Spec or Validator Suggestion
+description: Propose an improvement to the open Build Plan format, templates, or validator checks.
+title: "[Spec]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What planning ambiguity or failure mode does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Change
+      placeholder: Keep changes compact and backward-compatible with existing Build Plans.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Token Budget & Compatibility Impact
+      placeholder: Does this add tokens to Build Plans or break existing v0.14+/v0.18+ plans?

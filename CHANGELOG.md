@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to BridgeBuild are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Self-contained validator bundled at `skills/bridge-build/scripts/validate-plan.mjs` so standalone `npx skills add hyunki-bridge/bridge-build` installs work without external repository files.
+- Support in `validate-plan.mjs` for Bridge v0.18+ heading-style checks (`### Check N`) and open decisions (`### Question N`), missing-`Default` ambiguity warnings, and cross-file `localhost:<port>` mismatch warnings between `03_constraints.md` and `04_review_checks.md`.
+- Manifest SemVer parity test across `package.json`, `plugin.json`, `.claude-plugin/plugin.json`, and `.claude-plugin/marketplace.json`.
+- `.claude-plugin/marketplace.json` for 1-line Claude Code marketplace installs (`/plugin install bridge-build --marketplace hyunki-bridge/bridge-build`).
+- GitHub Actions CI workflow (`.github/workflows/ci.yml`) testing Node 20 & 22.
+- `CONTRIBUTING.md` and structured GitHub Issue templates (Run Friction Log, Bug Report, Spec Suggestion).
+
+### Changed
+- Tightened `skills/bridge-build/SKILL.md` and `.cursor/rules/bridge-build.mdc` with preflight cross-file consistency checks, deferred-suggestions precedence over `00_start_here.md`, Windows/`.venv` shell adaptation guidance, and a Phase 4 spec-contradiction integrity rule.
+- Updated `README.md` with 1-line `npx skills add` and Claude Code marketplace install commands plus solo-maintainer policy.
+
+### Fixed
+- Accurate `strictPassed` reporting in `validate-plan.mjs --json` output even when `--strict` is not passed.
+
+## [0.1.0] - 2026-12-12
+
+### Added
+- Initial cross-tool BridgeBuild skill (`skills/bridge-build/SKILL.md`), Antigravity manifest (`plugin.json`), Claude Code manifest (`.claude-plugin/plugin.json`), and Cursor rule (`.cursor/rules/bridge-build.mdc`).
+- Zero-dependency Build Plan validator (`scripts/validate-plan.mjs`) supporting v0.14+ and legacy pre-v0.14 plan layouts.
+- Blank open-spec Build Plan templates (`templates/`), complete worked example (`examples/reading-list-alpha/`), and Node built-in test suite (`tests/validate-plan.test.mjs`).

@@ -6,16 +6,49 @@ Build Plans are short, structured markdown spec sets (~3,000–4,500 tokens tota
 
 ---
 
+## Quick Install
+
+### One-Line Cross-Tool Install (`skills.sh`)
+Works across **Claude Code**, **Antigravity**, **Codex**, **Cursor**, **Windsurf**, and other Agent Skills-compatible tools (includes the bundled zero-dependency validator):
+```bash
+npx skills add hyunki-bridge/bridge-build
+```
+
+### Claude Code (Native Plugin Marketplace)
+One-step install (Claude Code 2.1.275+):
+```bash
+/plugin install bridge-build --marketplace hyunki-bridge/bridge-build
+```
+Or two-step on earlier versions:
+```bash
+/plugin marketplace add hyunki-bridge/bridge-build
+/plugin install bridge-build@bridge-build
+```
+
+### Antigravity
+Install via `npx skills add hyunki-bridge/bridge-build`, or clone the full plugin into your local plugins directory and enable **BridgeBuild** in **Customizations → Plugins**:
+```bash
+git clone https://github.com/hyunki-bridge/bridge-build.git ~/.gemini/config/plugins/bridge-build
+```
+
+### OpenAI Codex (or any `AGENTS.md` agent)
+Run `npx skills add hyunki-bridge/bridge-build` (or copy `skills/bridge-build/` into `.agents/skills/bridge-build/`), and ensure your project root contains the Build Plan's `AGENTS.md`.
+
+### Cursor
+Run `npx skills add hyunki-bridge/bridge-build`, or copy [`.cursor/rules/bridge-build.mdc`](.cursor/rules/bridge-build.mdc) into your project's `.cursor/rules/` directory.
+
+---
+
 ## Why BridgeBuild?
 
 Handing a coding agent a vague prompt or a sprawling 40-page doc usually leads to the same failure modes: unapproved packages, half-wired UI buttons, silent assumptions, and claiming "done" without running end-to-end checks.
 
-BridgeBuild gives your coding agent a strict, four-phase execution contract backed by a fixed 7-file Build Plan layout:
+BridgeBuild gives your coding agent a strict execution contract backed by a fixed 7-file Build Plan layout:
 
-1. **Preflight & Validate** — Reads the entire plan before writing a line of code and checks required files and markers with [`scripts/validate-plan.mjs`](scripts/validate-plan.mjs).
-2. **Ask (Once, Bounded)** — Surfaces blocking choices from `05_open_questions.md` in one numbered batch and applies declared defaults for anything left unanswered.
+1. **Preflight & Validate** — Reads the entire plan before writing code and checks required files, markers, missing defaults, and cross-file localhost port parity with [`skills/bridge-build/scripts/validate-plan.mjs`](skills/bridge-build/scripts/validate-plan.mjs).
+2. **Ask (Once, Bounded)** — Surfaces blocking choices from `05_open_questions.md` in one numbered batch and applies declared defaults only to `Open Decisions` (keeping `Post-Alpha Ideas (Deferred)` out of alpha unless explicitly opted in).
 3. **Scoped Build Loop** — Maintains `TASKS.md`, enforces exact language/package/scope boundaries from `03_constraints.md`, and wires declared stand-ins + sample data from `02_end_point.md`.
-4. **Verification Gate** — Refuses to claim "done" until **every** numbered check in `04_review_checks.md` passes, resets verification-mutated local data for a clean cold start, and outputs an Alpha Handoff report (including server status and `Post-Alpha Ideas (Deferred)`).
+4. **Verification Gate & Clean Handoff** — Runs every check in `04_review_checks.md` (preserving `02_end_point.md` invariants if a check contains a spec contradiction), resets verification-mutated local data for a clean cold start, and outputs an Alpha Handoff report.
 
 ---
 
@@ -30,35 +63,11 @@ Drop these files at your project root (see [`templates/`](templates/) for blank 
 | `01_starting_point.md` | The idea, target user, and what exists today |
 | `02_end_point.md` | Core alpha feature, screens, interface/API contract, product rules with worked examples, stand-ins, and sample data |
 | `03_constraints.md` | Language, pinned package versions, local-only limits, and explicit out-of-scope boundaries |
-| `04_review_checks.md` | Numbered runnable commands and click-throughs that define "done" |
+| `04_review_checks.md` | Numbered or heading-style (`### Check N`) runnable commands and click-throughs that define "done" |
 | `05_open_questions.md` | Blocking open decisions (with defaults) plus non-blocking `Post-Alpha Ideas (Deferred)` |
 | `06_research.md` | Rationale for the chosen language and packages |
 
-*(Pre-v0.14 Bridge Build Plans using `00_index.md`..`07_scope.md` are also supported automatically.)*
-
----
-
-## Install & Use
-
-### Antigravity
-Clone this repo into your local plugins directory (or copy `skills/bridge-build` into `.agents/skills/bridge-build`):
-```bash
-git clone https://github.com/hyunki-bridge/bridge-build.git ~/.gemini/config/plugins/bridge-build
-```
-Then enable **BridgeBuild** in **Customizations → Plugins**.
-
-### Claude Code
-Clone or point Claude Code at this plugin repository:
-```bash
-git clone https://github.com/hyunki-bridge/bridge-build.git ~/.claude/plugins/bridge-build
-```
-Or copy `skills/bridge-build/SKILL.md` into your project's `.claude/skills/bridge-build/SKILL.md`.
-
-### OpenAI Codex (or any `AGENTS.md` agent)
-Copy `skills/bridge-build/` into `.agents/skills/bridge-build/` (global or per-repo), and ensure your project root contains the Build Plan's `AGENTS.md`.
-
-### Cursor
-Copy `.cursor/rules/bridge-build.mdc` into your project's `.cursor/rules/` directory.
+*(Supports both Bridge v0.18+ heading-style plans, open v0.14+ numbered plans, and pre-v0.14 legacy `00_index.md`..`07_scope.md` plans automatically.)*
 
 ---
 
@@ -67,17 +76,17 @@ Copy `.cursor/rules/bridge-build.mdc` into your project's `.cursor/rules/` direc
 Requires Node.js 20+ (no `npm install` needed):
 
 ```bash
-# Validate the included worked example
-node scripts/validate-plan.mjs examples/reading-list-alpha
+# Validate the included worked example (strict mode)
+npm run validate:example
 
-# Validate your own Build Plan folder (JSON output supported with --json)
+# Validate your own Build Plan folder (JSON output supported with --json, warnings-as-errors with --strict)
 node scripts/validate-plan.mjs /path/to/your-project --json
 ```
 
 Run the built-in test suite:
 
 ```bash
-node --test
+npm test
 ```
 
 ---
@@ -86,15 +95,31 @@ node --test
 
 ```text
 bridge-build/
-├── plugin.json                     # Antigravity plugin manifest
-├── .claude-plugin/plugin.json      # Claude Code plugin manifest
-├── .cursor/rules/bridge-build.mdc  # Cursor rule
-├── skills/bridge-build/SKILL.md    # Core cross-tool execution skill
-├── scripts/validate-plan.mjs       # Zero-dependency Build Plan validator CLI
-├── templates/                      # Blank open-spec Build Plan templates
-├── examples/reading-list-alpha/    # Complete worked example Build Plan
-└── tests/validate-plan.test.mjs    # Node built-in test suite
+├── plugin.json                                   # Antigravity plugin manifest
+├── .claude-plugin/
+│   ├── plugin.json                               # Claude Code plugin manifest
+│   └── marketplace.json                          # Claude Code self-hosted marketplace manifest
+├── .cursor/rules/bridge-build.mdc                # Cursor rule
+├── .github/
+│   ├── workflows/ci.yml                          # Node 20/22 CI (tests + strict example check)
+│   └── ISSUE_TEMPLATE/                           # Friction Log, Bug Report, Spec Suggestion forms
+├── skills/bridge-build/
+│   ├── SKILL.md                                  # Core cross-tool execution skill
+│   └── scripts/validate-plan.mjs                 # Canonical zero-dependency validator (bundled for skills.sh)
+├── scripts/validate-plan.mjs                     # Repo-root CLI wrapper around the canonical validator
+├── templates/                                    # Blank open-spec Build Plan templates
+├── examples/reading-list-alpha/                  # Complete worked example Build Plan
+└── tests/validate-plan.test.mjs                  # Node built-in test suite
 ```
+
+---
+
+## Maintenance & Contributions
+
+BridgeBuild is maintained alongside the [Bridge](https://bridgedev.io) product suite as an open, MIT-licensed execution standard.
+
+- **Cadence:** Changes are batched into tagged SemVer releases driven by real-world runs, monthly stress-test maintenance cycles, and Build Plan spec updates.
+- **Feedback & PRs:** Bug reports, Build Plan run friction logs, and focused PRs are welcome via GitHub Issues (see [CONTRIBUTING.md](CONTRIBUTING.md)). Please note this is a lean, product-backed repo with no guaranteed response SLA.
 
 ---
 

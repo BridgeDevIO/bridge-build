@@ -1,0 +1,25 @@
+name: Bug Report
+description: Report a bug in validate-plan.mjs, plugin manifests, install commands, or tests.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary & Reproduction Steps
+      placeholder: What command did you run and what failed?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Output
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "e.g. Node v22.12, Windows 11 PowerShell / macOS, Claude Code / Antigravity"
+    validations:
+      required: true

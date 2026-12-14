@@ -1,0 +1,33 @@
+{
+  "name": "bridge-build",
+  "owner": {
+    "name": "HyunKi Lee",
+    "url": "https://bridgedev.io"
+  },
+  "metadata": {
+    "description": "Official marketplace for BridgeBuild — portable cross-tool skill and open Build Plan spec."
+  },
+  "plugins": [
+    {
+      "name": "bridge-build",
+      "source": "./",
+      "description": "Execute portable markdown Build Plans (AGENTS.md + 00_start_here.md..06_research.md) with AI coding agents to build a verified alpha without scope drift.",
+      "version": "0.1.0",
+      "author": {
+        "name": "HyunKi Lee",
+        "url": "https://bridgedev.io"
+      },
+      "homepage": "https://bridgedev.io",
+      "repository": "https://github.com/hyunki-bridge/bridge-build",
+      "license": "MIT",
+      "keywords": [
+        "agents-md",
+        "build-plan",
+        "spec-driven-development",
+        "coding-agent",
+        "alpha",
+        "bridge"
+      ]
+    }
+  ]
+}
