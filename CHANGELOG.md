@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-13
+
+### Added
+- Clean Claude-only plugin bundle at `plugins/claude-bridge-build/` (`.claude-plugin/plugin.json` with `displayName`, verified `bridgedev.io/legal/privacy`, `bridgedev.io/legal/terms`, `supportUrl`, `documentationUrl`, icon, and synced skill/validator) for Anthropic's official Plugin Directory without non-Claude repo-root files.
+- Parity test enforcing byte-identical sync between `skills/bridge-build/` and `plugins/claude-bridge-build/skills/bridge-build/`.
+- `requires_local_executor: true` in `.codex-plugin/plugin.json` for OpenAI Codex desktop/local plugin submission.
+
+### Changed
+- Pointed `.claude-plugin/marketplace.json` `source` to `./plugins/claude-bridge-build`.
+
 ## [0.2.1] - 2026-12-13
 
 ### Changed

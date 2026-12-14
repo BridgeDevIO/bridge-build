@@ -1,7 +1,7 @@
 {
   "name": "bridge-build",
   "displayName": "BridgeBuild",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Execute portable markdown Build Plans (AGENTS.md + 00_start_here.md..06_research.md) with AI coding agents to build a verified alpha without scope drift.",
   "logo": ".claude-plugin/icon.png",
   "author": {

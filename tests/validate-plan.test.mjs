@@ -308,4 +308,21 @@ test('all plugin manifests declare the exact same SemVer version', () => {
     const codex = JSON.parse(fs.readFileSync(codexPath, 'utf8'));
     assert.equal(codex.version, pkg.version, '.codex-plugin/plugin.json version drifted from package.json');
   }
+
+  const claudeBundleDir = path.join(ROOT, 'plugins', 'claude-bridge-build');
+  const claudeBundleManifest = path.join(claudeBundleDir, '.claude-plugin', 'plugin.json');
+  if (fs.existsSync(claudeBundleManifest)) {
+    const bundle = JSON.parse(fs.readFileSync(claudeBundleManifest, 'utf8'));
+    assert.equal(bundle.version, pkg.version, 'plugins/claude-bridge-build/.claude-plugin/plugin.json version drifted');
+    assert.equal(
+      fs.readFileSync(path.join(claudeBundleDir, 'skills', 'bridge-build', 'SKILL.md'), 'utf8'),
+      fs.readFileSync(path.join(ROOT, 'skills', 'bridge-build', 'SKILL.md'), 'utf8'),
+      'plugins/claude-bridge-build SKILL.md drifted from canonical skills/bridge-build/SKILL.md'
+    );
+    assert.equal(
+      fs.readFileSync(path.join(claudeBundleDir, 'skills', 'bridge-build', 'scripts', 'validate-plan.mjs'), 'utf8'),
+      fs.readFileSync(SKILL_VALIDATOR_PATH, 'utf8'),
+      'plugins/claude-bridge-build validate-plan.mjs drifted from canonical skills/bridge-build/scripts/validate-plan.mjs'
+    );
+  }
 });
