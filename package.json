@@ -1,12 +1,12 @@
 {
   "name": "bridge-build",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Cross-tool plugin and open spec for executing markdown Build Plans with AI coding agents.",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/hyunki-bridge/bridge-build.git"
+    "url": "https://github.com/BridgeDevIO/bridge-build.git"
   },
   "homepage": "https://bridgedev.io",
   "bin": {

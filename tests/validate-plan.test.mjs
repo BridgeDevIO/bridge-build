@@ -302,4 +302,10 @@ test('all plugin manifests declare the exact same SemVer version', () => {
       }
     }
   }
+
+  const codexPath = path.join(ROOT, '.codex-plugin', 'plugin.json');
+  if (fs.existsSync(codexPath)) {
+    const codex = JSON.parse(fs.readFileSync(codexPath, 'utf8'));
+    assert.equal(codex.version, pkg.version, '.codex-plugin/plugin.json version drifted from package.json');
+  }
 });

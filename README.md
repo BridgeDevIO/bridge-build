@@ -11,31 +11,31 @@ Build Plans are short, structured markdown spec sets (~3,000–4,500 tokens tota
 ### One-Line Cross-Tool Install (`skills.sh`)
 Works across **Claude Code**, **Antigravity**, **Codex**, **Cursor**, **Windsurf**, and other Agent Skills-compatible tools (includes the bundled zero-dependency validator):
 ```bash
-npx skills add hyunki-bridge/bridge-build
+npx skills add BridgeDevIO/bridge-build
 ```
 
 ### Claude Code (Native Plugin Marketplace)
 One-step install (Claude Code 2.1.275+):
 ```bash
-/plugin install bridge-build --marketplace hyunki-bridge/bridge-build
+/plugin install bridge-build --marketplace BridgeDevIO/bridge-build
 ```
 Or two-step on earlier versions:
 ```bash
-/plugin marketplace add hyunki-bridge/bridge-build
+/plugin marketplace add BridgeDevIO/bridge-build
 /plugin install bridge-build@bridge-build
 ```
 
 ### Antigravity
-Install via `npx skills add hyunki-bridge/bridge-build`, or clone the full plugin into your local plugins directory and enable **BridgeBuild** in **Customizations → Plugins**:
+Install via `npx skills add BridgeDevIO/bridge-build`, or clone the full plugin into your local plugins directory and enable **BridgeBuild** in **Customizations → Plugins**:
 ```bash
-git clone https://github.com/hyunki-bridge/bridge-build.git ~/.gemini/config/plugins/bridge-build
+git clone https://github.com/BridgeDevIO/bridge-build.git ~/.gemini/config/plugins/bridge-build
 ```
 
 ### OpenAI Codex (or any `AGENTS.md` agent)
-Run `npx skills add hyunki-bridge/bridge-build` (or copy `skills/bridge-build/` into `.agents/skills/bridge-build/`), and ensure your project root contains the Build Plan's `AGENTS.md`.
+Run `npx skills add BridgeDevIO/bridge-build` (or copy `skills/bridge-build/` into `.agents/skills/bridge-build/`), and ensure your project root contains the Build Plan's `AGENTS.md`.
 
 ### Cursor
-Run `npx skills add hyunki-bridge/bridge-build`, or copy [`.cursor/rules/bridge-build.mdc`](.cursor/rules/bridge-build.mdc) into your project's `.cursor/rules/` directory.
+Run `npx skills add BridgeDevIO/bridge-build`, or copy [`.cursor/rules/bridge-build.mdc`](.cursor/rules/bridge-build.mdc) into your project's `.cursor/rules/` directory.
 
 ---
 
@@ -98,7 +98,9 @@ bridge-build/
 ├── plugin.json                                   # Antigravity plugin manifest
 ├── .claude-plugin/
 │   ├── plugin.json                               # Claude Code plugin manifest
-│   └── marketplace.json                          # Claude Code self-hosted marketplace manifest
+│   ├── marketplace.json                          # Claude Code self-hosted marketplace manifest
+│   └── icon.png                                  # Official Bridge 1024x1024 plugin icon
+├── .codex-plugin/plugin.json                     # OpenAI Codex plugin manifest
 ├── .cursor/rules/bridge-build.mdc                # Cursor rule
 ├── .github/
 │   ├── workflows/ci.yml                          # Node 20/22 CI (tests + strict example check)

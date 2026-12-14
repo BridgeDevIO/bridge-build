@@ -1,0 +1,34 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bridge-build",
+  "version": "0.2.1",
+  "description": "Execute portable markdown Build Plans (AGENTS.md + 00_start_here.md..06_research.md) with AI coding agents to build a verified alpha without scope drift.",
+  "author": {
+    "name": "BridgeDevIO",
+    "url": "https://bridgedev.io"
+  },
+  "homepage": "https://bridgedev.io",
+  "repository": "https://github.com/BridgeDevIO/bridge-build",
+  "license": "MIT",
+  "keywords": [
+    "agents-md",
+    "build-plan",
+    "spec-driven-development",
+    "coding-agent",
+    "alpha",
+    "bridge"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "BridgeBuild",
+        "shortDescription": "Build verified alphas from Build Plans",
+        "longDescription": "Validates and executes portable 7-file markdown Build Plans in disciplined Ask, Scoped Build, and Fresh-Eyes Verification phases without scope drift.",
+        "developerName": "BridgeDevIO",
+        "category": "Developer Tools",
+        "capabilities": ["Interactive"],
+        "defaultPrompt": "Validate my Build Plan folder, list open decisions once, and build and verify the alpha."
+      }
+    }
+  }
+}
