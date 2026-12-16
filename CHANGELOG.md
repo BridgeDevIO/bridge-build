@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-16
+
+### Added
+- **Arbitrary Project Summary Document Support (M3):** BridgeBuild now accepts any standalone project summary document (`PRD.md`, `SPEC.md`, `PROJECT_SUMMARY.md`, `README.md`, or non-plan docs folder) as input in addition to 7-file `v0.14+` and legacy `pre-v0.14` Build Plans.
+- **Validator Summary Mode (`validate-plan.mjs`):** Accepts single files or non-plan directories (`format: "summary"`), recommends `./` (greenfield) vs `./.bridge-plan/` (existing repos), audits coverage of 6 Alpha Essentials, and scans inline ambiguity/open-choice/deferred-candidate signals while ignoring markdown section headings.
+- **Phase 0.5 (Summary Intake & Build Plan Synthesis)** in `skills/bridge-build/SKILL.md`, `plugins/claude-bridge-build/skills/bridge-build/SKILL.md`, and `.cursor/rules/bridge-build.mdc`: preserves explicit user decisions verbatim, quarantines v2/nice-to-have scope creep into `Post-Alpha Ideas (Deferred)`, routes real ambiguities to `Open Decisions` with explicit defaults, and self-validates strictly before Phase 1.
+- **Summary Regression Corpus & Tier 1 Stress Test:** Added `sum1-sparse-brief`, `sum2-bloated-prd`, and `sum3-technical-rfc` to `evals/fixtures/summaries/` (9/9 eval corpus passing; Tier 1 end-to-end stress test passed 3/3 strict plans, 3,570 avg tokens, 23/23 Pass 1 live checks, 0 scope violations, 3/3 clean cold starts).
+- **Monthly Maintenance Harness (M2):** Added Tier 2 regression corpus (`evals/fixtures/`), `metrics/history.jsonl`, `scripts/eval-corpus.mjs` (visual SVG HTML reports with Copy Findings button), `docs/monthly-maintenance-routine.md`, and `docs/bridge-dev-handoff-template.md`.
+
 ## [0.2.2] - 2026-12-13
 
 ### Added

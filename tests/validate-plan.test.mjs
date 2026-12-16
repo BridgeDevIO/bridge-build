@@ -393,9 +393,9 @@ test('all plugin manifests declare the exact same SemVer version', () => {
   }
 });
 
-test('Tier 2 regression corpus (captured M1-A plans + targeted mocks) matches manifest expectations', () => {
+test('Tier 2 regression corpus (captured M1-A plans + targeted mocks + summary docs) matches manifest expectations', () => {
   const report = evaluateCorpus();
-  assert.equal(report.total, 6);
+  assert.equal(report.total, 9);
   assert.equal(
     report.ok,
     true,
@@ -413,4 +413,96 @@ test('Tier 2 regression corpus (captured M1-A plans + targeted mocks) matches ma
   assert.ok(html.includes('Quality Breakdown Chart'));
   assert.ok(html.includes('id="copy-findings-btn"'));
   assert.ok(html.includes('id="findings-clipboard-data"'));
+});
+
+test('validator detects single-file project summary documents and audits Alpha Essentials & ambiguity', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bridge-summary-file-'));
+  try {
+    const briefPath = path.join(tmp, 'PROJECT_SUMMARY.md');
+    fs.writeFileSync(
+      briefPath,
+      [
+        '# Habit Ping',
+        '',
+        'A lightweight app for busy students to track daily study streaks.',
+        'Pick a lightweight web framework (TBD) and maybe later add SMS reminders.',
+        '[NEEDS CLARIFICATION: Confirm timezone rollover behavior]',
+      ].join('\n'),
+      'utf8'
+    );
+
+    const res = validatePlan(briefPath);
+    assert.equal(res.ok, true);
+    assert.equal(res.format, 'summary');
+    assert.equal(res.needsSynthesis, true);
+    assert.equal(res.readyToBuild, false);
+    assert.equal(res.suggestedPlanDir, './');
+    assert.deepEqual(res.summaryFiles, ['PROJECT_SUMMARY.md']);
+    assert.ok(res.missingEssentials.includes('verifiable_checks'));
+    assert.ok(res.missingEssentials.includes('standins_and_seed_data'));
+    assert.ok(res.ambiguitySignals.length >= 1);
+    assert.equal(res.clarifications.length, 1);
+
+    // CLI normal mode exits 0 (guidance into Phase 0.5), while --strict reports strictPassed: false
+    const jsonOut = execFileSync(process.execPath, [VALIDATOR_PATH, briefPath, '--json'], { encoding: 'utf8' });
+    const parsed = JSON.parse(jsonOut);
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.format, 'summary');
+    assert.equal(parsed.strictPassed, false);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('validator detects non-plan directories as summary mode and recommends ./.bridge-plan for existing repos', () => {
+  const greenfield = fs.mkdtempSync(path.join(os.tmpdir(), 'bridge-summary-gf-'));
+  const existingRepo = fs.mkdtempSync(path.join(os.tmpdir(), 'bridge-summary-repo-'));
+  const emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bridge-summary-empty-'));
+
+  const richSpec = [
+    '# Local Invoice Tracker Spec',
+    '',
+    '## Overview & Target User',
+    'Built for solo freelancers tracking unpaid invoices locally.',
+    '',
+    '## Tech Stack & Constraints',
+    'Python 3.12 + Flask on http://localhost:8000, local-only JSON file storage.',
+    '',
+    '## Rules & Worked Example',
+    'Late invoices (>30 days) must show Overdue. Expected status transitions: Draft -> Sent -> Paid.',
+    '',
+    '## Seed Data & Stand-ins',
+    'Use sample data fixtures with a local stub email sender.',
+    '',
+    '## Acceptance Checks',
+    'Check 1: curl http://localhost:8000/api/invoices returns status 200.',
+    '',
+    '## Out of Scope',
+    'No user accounts, no cloud sync, no Stripe billing in MVP.',
+  ].join('\n');
+
+  try {
+    fs.writeFileSync(path.join(greenfield, 'PRD.md'), richSpec, 'utf8');
+    const gfRes = validatePlan(greenfield);
+    assert.equal(gfRes.ok, true);
+    assert.equal(gfRes.format, 'summary');
+    assert.equal(gfRes.suggestedPlanDir, './');
+    assert.deepEqual(gfRes.missingEssentials, []);
+    assert.equal(gfRes.ambiguitySignals.length, 0);
+
+    fs.writeFileSync(path.join(existingRepo, 'PRD.md'), richSpec, 'utf8');
+    fs.writeFileSync(path.join(existingRepo, 'package.json'), '{"name":"existing-app"}\n', 'utf8');
+    const repoRes = validatePlan(existingRepo);
+    assert.equal(repoRes.ok, true);
+    assert.equal(repoRes.format, 'summary');
+    assert.equal(repoRes.suggestedPlanDir, './.bridge-plan');
+
+    const emptyRes = validatePlan(emptyDir);
+    assert.equal(emptyRes.ok, false);
+    assert.equal(emptyRes.format, 'unknown');
+  } finally {
+    fs.rmSync(greenfield, { recursive: true, force: true });
+    fs.rmSync(existingRepo, { recursive: true, force: true });
+    fs.rmSync(emptyDir, { recursive: true, force: true });
+  }
 });

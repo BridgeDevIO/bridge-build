@@ -121,6 +121,77 @@
       "knownSpecDefects": [
         "00_start_here.md conflicts with BridgeBuild Phase 1 precedence rule on ## Suggestions"
       ]
+    },
+    {
+      "slug": "sum1-sparse-brief",
+      "path": "summaries/sum1-sparse-brief",
+      "tier": "summary",
+      "archetype": "Sparse 1-page founder pitch (high ambiguity, no stack, no checks)",
+      "expected": {
+        "ok": true,
+        "format": "summary",
+        "needsSynthesis": true,
+        "strictPassed": false,
+        "reviewChecksCount": 0,
+        "openDecisionsCount": 0,
+        "missingDefaultsCount": 0,
+        "deferredIdeasCount": 0,
+        "clarificationsCount": 0,
+        "portMismatch": null,
+        "missingEssentialsCount": 4,
+        "ambiguitySignalsCount": 3
+      },
+      "knownSpecDefects": [
+        "No tech stack, no out-of-scope boundaries, no seed data, and no review checks",
+        "Includes TBD expiration threshold and 3 nice-to-have scope-creep ideas"
+      ]
+    },
+    {
+      "slug": "sum2-bloated-prd",
+      "path": "summaries/sum2-bloated-prd",
+      "tier": "summary",
+      "archetype": "Bloated PRD mixing MVP + v2 wishlist + external Slack/Stripe + TBDs",
+      "expected": {
+        "ok": true,
+        "format": "summary",
+        "needsSynthesis": true,
+        "strictPassed": false,
+        "reviewChecksCount": 0,
+        "openDecisionsCount": 0,
+        "missingDefaultsCount": 0,
+        "deferredIdeasCount": 0,
+        "clarificationsCount": 1,
+        "portMismatch": null,
+        "missingEssentialsCount": 1,
+        "ambiguitySignalsCount": 4
+      },
+      "knownSpecDefects": [
+        "Mixes core alpha with 5 v2 scope-creep features (OAuth, Stripe, Slack, PDF, iOS)",
+        "Contains 4 inline ambiguity signals and 1 inline [NEEDS CLARIFICATION] marker"
+      ]
+    },
+    {
+      "slug": "sum3-technical-rfc",
+      "path": "summaries/sum3-technical-rfc",
+      "tier": "summary",
+      "archetype": "Opinionated engineering RFC (explicit Node.js 20 built-in HTTP stack & routes)",
+      "expected": {
+        "ok": true,
+        "format": "summary",
+        "needsSynthesis": true,
+        "strictPassed": false,
+        "reviewChecksCount": 0,
+        "openDecisionsCount": 0,
+        "missingDefaultsCount": 0,
+        "deferredIdeasCount": 0,
+        "clarificationsCount": 0,
+        "portMismatch": null,
+        "missingEssentialsCount": 1,
+        "ambiguitySignalsCount": 0
+      },
+      "knownSpecDefects": [
+        "Explicit stack & API contract settled, missing only formal 04_review_checks.md and seed data"
+      ]
     }
   ]
 }
