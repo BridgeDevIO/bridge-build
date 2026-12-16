@@ -1,19 +1,19 @@
 ---
 name: bridge-build
-description: Execute a portable markdown Build Plan (AGENTS.md + 00_start_here.md..06_research.md, or legacy 00_index.md..07_scope.md) to build and verify an alpha product end-to-end without scope drift. Use when a workspace contains a Bridge Build Plan or when the user asks to validate, scaffold, or build from a Build Plan.
+description: Execute a portable markdown Build Plan (AGENTS.md + 00_start_here.md..06_research.md, or legacy 00_index.md..07_scope.md) OR any arbitrary project summary document (PRD, RFC, brief, README, or notes) to synthesize a tight Build Plan and build/verify an alpha product end-to-end without scope drift. Use when a workspace contains a Bridge Build Plan or project summary doc, or when the user asks to validate, scaffold, or build an alpha from a spec.
 ---
 
 # BridgeBuild — Build Plan Execution Skill
 
-Use this workflow whenever a project contains a **Build Plan** — a tight, portable markdown spec set designed to fit cleanly inside a coding agent's working context and drive an alpha build from first question to verified handoff.
+Use this workflow whenever a project contains a **Build Plan** — OR any **project summary document** (PRD, RFC, pitch, README, or notes folder) — to drive an alpha build from first question to verified handoff without context rot or scope drift.
 
 ---
 
-## Supported Plan Formats
+## Supported Input Formats
 
-Detect which format is present in the project directory (or the path the user specifies):
+Detect which format is present in the project directory (or the file/path the user specifies):
 
-1. **Current format (v0.14+ — 7 numbered files + `AGENTS.md`):**
+1. **Current Build Plan (`v0.14+` — 7 numbered files + `AGENTS.md`):**
    - `AGENTS.md` — root overlay pointing to `00_start_here.md`
    - `00_start_here.md` — session runbook (Ask → Build)
    - `01_starting_point.md` — idea, target user, what exists today
@@ -23,24 +23,47 @@ Detect which format is present in the project directory (or the path the user sp
    - `05_open_questions.md` — blocking open decisions (with defaults) and non-blocking `Post-Alpha Ideas (Deferred)` (legacy v0.14 plans may label this `Suggestions`)
    - `06_research.md` — rationale for the chosen language and packages
 
-2. **Legacy format (pre-v0.14 — 8 numbered files + `AGENTS.md`):**
+2. **Legacy Build Plan (`pre-v0.14` — 8 numbered files + `AGENTS.md`):**
    - Reading order: `00_index.md` → `07_scope.md` → `01_brief.md` → `02_user_flow.md` → `03_architecture.md` → `04_data_model.md` → `05_tasks.md` → `06_acceptance.md`.
    - Maintain status directly inside `05_tasks.md` instead of creating a separate `TASKS.md`, and use `06_acceptance.md` as the verification gate.
+
+3. **Arbitrary Project Summary Document (`summary` — single `.md`/`.txt` file or non-plan folder):**
+   - Any standalone `PRD.md`, `SPEC.md`, `PROJECT_SUMMARY.md`, `BRIEF.md`, `RFC.md`, `README.md`, or rough notes folder lacking `00_start_here.md` and `00_index.md`.
+   - Run **Phase 0.5 (Summary Intake & Synthesis)** first to compile the summary into a validated `v0.14+` Build Plan, then execute Phases 1–5 identically.
 
 ---
 
 ## Phase 0 — Preflight & Validation
 
-1. If the bundled validator script (`<skill-dir>/scripts/validate-plan.mjs`, or `<repo-root>/scripts/validate-plan.mjs`) is present, run it first:
+1. If the bundled validator script (`<skill-dir>/scripts/validate-plan.mjs`, or `<repo-root>/scripts/validate-plan.mjs`) is present, run it first on the target directory or summary file:
    ```bash
-   node <skill-dir>/scripts/validate-plan.mjs <plan-dir>
+   node <skill-dir>/scripts/validate-plan.mjs <plan-dir-or-summary-file>
    ```
-   *(In markdown-only plugin directory installs without local scripts, perform the same required-file, check-count, missing-default, clarification-marker, and localhost-port checks directly while reading all plan files.)*
-2. Read **all** plan files completely before creating source files or installing packages. Never skim or skip `03_constraints.md` or `04_review_checks.md`.
-3. Check for:
+   *(In markdown-only plugin directory installs without local scripts, perform the same format detection, required-file/6-Alpha-Essentials audit, check-count, missing-default, clarification-marker, and localhost-port checks directly while reading all input files.)*
+2. Read **all** plan or summary files completely before creating source files or installing packages. Never skim or skip `03_constraints.md` or `04_review_checks.md`.
+3. If `format` is `summary` (no `00_start_here.md` / `00_index.md`), run **Phase 0.5** before Phase 1.
+4. For Build Plans (`v0.14+` / `legacy`), check for:
    - Missing required files or validator warnings (missing defaults, localhost port mismatches between `03_constraints.md` and `04_review_checks.md`).
    - Blocking questions in `05_open_questions.md` (numbered items or `### Question N` headings) and inline `[NEEDS CLARIFICATION: ...]` markers.
    - Exact pinned versions and out-of-scope rules in `03_constraints.md`, plus any DOM selectors, routes, or function signatures referenced only in `04_review_checks.md`.
+
+---
+
+## Phase 0.5 — Summary Intake & Build Plan Synthesis (`summary` inputs only)
+
+When starting from an arbitrary project summary document (instead of an existing Build Plan), do **not** jump straight into coding. Compile it into a tight, strict `v0.14+` Build Plan first:
+
+1. **Choose a non-destructive output directory:**
+   - **Greenfield folder** (contains only the summary doc(s) / `.git`): write `AGENTS.md` + `00_start_here.md`..`06_research.md` at `./`, leaving the original summary file intact as reference.
+   - **Existing repository** (contains source files, package manifests, or an existing `AGENTS.md`): write the synthesized Build Plan into `./.bridge-plan/` so nothing in the existing codebase is overwritten.
+2. **Synthesize the 7-file Build Plan (~3,000–4,500 tokens total):**
+   - **Preserve explicit decisions verbatim:** Never override a language, framework, port, API route, schema, or business rule explicitly decided in the user's summary.
+   - **Distill to one core alpha feature:** Move nice-to-haves, v2 wishlists, accounts/auth/billing fluff, and ungrounded extras into `05_open_questions.md` under `## Post-Alpha Ideas (Deferred)` and `03_constraints.md` under Out of Scope.
+   - **Surface real ambiguity once:** Put every unresolved product/stack/rule question (including `TBD`/`TODO`/`or similar` signals from Phase 0) into `05_open_questions.md` under `## Open Decisions`, each with an explicit **Default** and **What changes** line. Avoid asking redundant questions for decisions already settled in the summary.
+   - **Make contracts and checks concrete:** In `02_end_point.md`, include worked examples with verified arithmetic, `## Interface / API Contract`, `## Screen elements & test selectors` (for browser apps), deterministic local stand-ins for any external/paid APIs, and relative-date or clock-stand-in seed data. In `04_review_checks.md`, write numbered runnable checks targeting the exact same localhost port declared in `03_constraints.md` (default `http://localhost:8000` unless the summary specifies another port) and only routes/selectors declared in `02_end_point.md`.
+3. **Self-validate strictly before Phase 1:**
+   - Run `node <skill-dir>/scripts/validate-plan.mjs <synthesized-plan-dir> --strict` (or verify the full checklist manually in markdown-only installs) and fix any errors, port mismatches, missing defaults, or unfilled placeholders until strict validation passes (`0` errors, `0` warnings; target ~3,000–4,500 tokens, never > 8,000).
+   - Proceed directly into **Phase 1** (briefly noting the synthesized plan path so the user can review it alongside the single bounded batch of Open Decisions).
 
 ---
 

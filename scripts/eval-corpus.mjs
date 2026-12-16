@@ -24,7 +24,7 @@ export function evaluateCorpus(manifestPath = MANIFEST_PATH) {
   for (const fixture of manifest.fixtures) {
     const dir = path.join(baseDir, fixture.path);
     const actual = validatePlan(dir);
-    const strictPassed = actual.ok && actual.warnings.length === 0;
+    const strictPassed = actual.ok && actual.warnings.length === 0 && !actual.needsSynthesis;
     const mismatches = [];
 
     const checkEq = (label, got, exp) => {
@@ -35,6 +35,8 @@ export function evaluateCorpus(manifestPath = MANIFEST_PATH) {
 
     const exp = fixture.expected;
     checkEq('ok', actual.ok, exp.ok);
+    if (exp.format !== undefined) checkEq('format', actual.format, exp.format);
+    if (exp.needsSynthesis !== undefined) checkEq('needsSynthesis', actual.needsSynthesis, exp.needsSynthesis);
     checkEq('strictPassed', strictPassed, exp.strictPassed);
     checkEq('reviewChecksCount', actual.reviewChecksCount, exp.reviewChecksCount);
     checkEq('openDecisionsCount', actual.openDecisionsCount, exp.openDecisionsCount);
@@ -42,6 +44,12 @@ export function evaluateCorpus(manifestPath = MANIFEST_PATH) {
     checkEq('deferredIdeasCount', actual.deferredIdeasCount, exp.deferredIdeasCount);
     checkEq('clarificationsCount', actual.clarifications.length, exp.clarificationsCount);
     checkEq('portMismatch', actual.portMismatch, exp.portMismatch);
+    if (exp.missingEssentialsCount !== undefined) {
+      checkEq('missingEssentialsCount', actual.missingEssentials.length, exp.missingEssentialsCount);
+    }
+    if (exp.ambiguitySignalsCount !== undefined) {
+      checkEq('ambiguitySignalsCount', actual.ambiguitySignals.length, exp.ambiguitySignalsCount);
+    }
 
     const passed = mismatches.length === 0;
     if (!passed) allPassed = false;
@@ -49,6 +57,8 @@ export function evaluateCorpus(manifestPath = MANIFEST_PATH) {
     results.push({
       slug: fixture.slug,
       tier: fixture.tier,
+      format: actual.format,
+      needsSynthesis: actual.needsSynthesis,
       archetype: fixture.archetype,
       passed,
       ok: actual.ok,
@@ -59,6 +69,8 @@ export function evaluateCorpus(manifestPath = MANIFEST_PATH) {
       missingDefaultsCount: actual.missingDefaultsCount,
       deferredIdeasCount: actual.deferredIdeasCount,
       portMismatch: actual.portMismatch,
+      missingEssentialsCount: actual.missingEssentials.length,
+      ambiguitySignalsCount: actual.ambiguitySignals.length,
       warningsCount: actual.warnings.length,
       errorsCount: actual.errors.length,
       knownSpecDefects: fixture.knownSpecDefects ?? [],
@@ -317,14 +329,18 @@ export function renderHtmlReport({
     .map((r) => {
       const badge = !r.passed
         ? '<span class="pill bad">FAIL</span>'
-        : r.strictPassed
-          ? '<span class="pill good">STRICT PASS</span>'
-          : '<span class="pill warn">PASS · WARN</span>';
-      const issueChip = r.portMismatch
-        ? `<span class="chip">Port ${esc(r.portMismatch.constraints.join('/'))}→${esc(r.portMismatch.reviewChecks.join('/'))}</span>`
-        : r.missingDefaultsCount > 0
-          ? `<span class="chip">${r.missingDefaultsCount} missing default</span>`
-          : '<span class="muted">Clean</span>';
+        : r.needsSynthesis
+          ? '<span class="pill warn">SUMMARY INTAKE</span>'
+          : r.strictPassed
+            ? '<span class="pill good">STRICT PASS</span>'
+            : '<span class="pill warn">PASS · WARN</span>';
+      const issueChip = r.needsSynthesis
+        ? `<span class="chip">${6 - (r.missingEssentialsCount ?? 0)}/6 essentials · ${r.ambiguitySignalsCount ?? 0} ambig.</span>`
+        : r.portMismatch
+          ? `<span class="chip">Port ${esc(r.portMismatch.constraints.join('/'))}→${esc(r.portMismatch.reviewChecks.join('/'))}</span>`
+          : r.missingDefaultsCount > 0
+            ? `<span class="chip">${r.missingDefaultsCount} missing default</span>`
+            : '<span class="muted">Clean</span>';
       return `<tr>
         <td><strong>${esc(r.slug)}</strong> <span class="tag">${esc(r.tier)}</span></td>
         <td>${badge}</td>

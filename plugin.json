@@ -1,8 +1,8 @@
 {
   "name": "bridge-build",
   "displayName": "BridgeBuild",
-  "version": "0.2.2",
-  "description": "Execute portable markdown Build Plans (AGENTS.md + 00_start_here.md..06_research.md) with AI coding agents to build a verified alpha without scope drift.",
+  "version": "0.3.0",
+  "description": "Execute portable markdown Build Plans or synthesize one from any project summary document (PRD, RFC, brief, README) to build a verified local alpha without scope drift.",
   "logo": ".claude-plugin/icon.png",
   "author": {
     "name": "HyunKi Lee",
@@ -11,8 +11,8 @@
   "homepage": "https://bridgedev.io",
   "repository": "https://github.com/BridgeDevIO/bridge-build",
   "suggestedPrompts": [
-    "Validate my Build Plan folder and list any open decisions before building",
-    "Run BridgeBuild on this project's Build Plan to build and verify the alpha",
-    "Scaffold a new Build Plan in this directory from the open templates"
+    "Validate my Build Plan folder or project summary doc and list any open decisions before building",
+    "Run BridgeBuild on this project's Build Plan or PRD.md to build and verify the alpha",
+    "Synthesize a Build Plan from PROJECT_SUMMARY.md and validate it strictly"
   ]
 }

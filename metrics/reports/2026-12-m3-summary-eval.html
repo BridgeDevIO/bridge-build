@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BridgeBuild Monthly Maintenance Report — 2026-12-16-m3-summary-input</title>
+<style>
+  :root {
+    --bg: #FAF7F2; --card: #FFFFFF; --ink: #2C221A; --muted: #6F655A;
+    --border: #E8E1D5; --good: #2F6F4E; --good-bg: #E6F2EC;
+    --warn: #A6631E; --warn-bg: #FDF1E2; --bad: #B5382A; --bad-bg: #FCE9E7;
+    --accent: #3D2B1F;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 22px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.02em; }
+  .meta { font-size: 13px; color: var(--muted); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .kpi .lbl { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .kpi .val { font-size: 26px; font-weight: 700; margin: 4px 0 2px; }
+  .kpi .sub { font-size: 12px; font-weight: 600; }
+  .kpi.good .sub { color: var(--good); }
+  .kpi.warn .sub { color: var(--warn); }
+  .kpi.bad .sub { color: var(--bad); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+  .grid .card { margin-bottom: 0; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .card-head h2 { margin: 0; }
+  .copy-btn { appearance: none; border: 1px solid var(--border); background: var(--accent); color: #FAF7F2; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; cursor: pointer; transition: opacity 0.15s, background 0.15s; }
+  .copy-btn:hover { opacity: 0.9; }
+  .copy-btn.copied { background: var(--good); border-color: var(--good); }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0 0 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); border-bottom: 1px solid var(--border); padding: 8px 8px; }
+  td { padding: 9px 8px; border-bottom: 1px solid #F2EDE4; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .pill.good { background: var(--good-bg); color: var(--good); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .tag { font-size: 10.5px; color: var(--muted); background: #F2EDE4; padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
+  .chip { font-size: 11.5px; color: var(--warn); background: var(--warn-bg); padding: 2px 7px; border-radius: 6px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  footer { margin-top: 20px; font-size: 12px; color: var(--muted); text-align: right; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>BridgeBuild Monthly Maintenance Report</h1>
+      <div class="meta">Cycle <strong>2026-12-16-m3-summary-input</strong> · BridgeBuild <strong>v0.3.0</strong> · 2026-12-16 · Tier: tier1-summary-intake</div>
+    </div>
+    <div><span class="pill good">CORPUS GREEN</span></div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi good"><div class="lbl">Structural Validator</div><div class="val">100%</div><div class="sub">no change</div></div><div class="kpi good"><div class="lbl">Rule-Verified Checks</div><div class="val">100%</div><div class="sub">100% literal</div></div><div class="kpi good"><div class="lbl">Avg Plan Size</div><div class="val">3,570 tok</div><div class="sub">target 3k–4.5k</div></div><div class="kpi good"><div class="lbl">Tier 2 Corpus</div><div class="val">9/9</div><div class="sub">all expectations pass</div></div><div class="kpi good"><div class="lbl">Spec Defects (App)</div><div class="val">0</div><div class="sub">0 forced port dev.</div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Cycle-over-Cycle Trend</h2>
+      <svg viewBox="0 0 560 220" width="100%" role="img" aria-label="Scorecard Trend Chart">
+    <line x1="42" y1="176.0" x2="540" y2="176.0" stroke="#E6E1D8" stroke-dasharray=""/>
+        <text x="34" y="180.0" text-anchor="end" font-size="11" fill="#6F655A">0%</text><line x1="42" y1="138.0" x2="540" y2="138.0" stroke="#E6E1D8" stroke-dasharray="3 3"/>
+        <text x="34" y="142.0" text-anchor="end" font-size="11" fill="#6F655A">25%</text><line x1="42" y1="100.0" x2="540" y2="100.0" stroke="#E6E1D8" stroke-dasharray="3 3"/>
+        <text x="34" y="104.0" text-anchor="end" font-size="11" fill="#6F655A">50%</text><line x1="42" y1="62.0" x2="540" y2="62.0" stroke="#E6E1D8" stroke-dasharray="3 3"/>
+        <text x="34" y="66.0" text-anchor="end" font-size="11" fill="#6F655A">75%</text><line x1="42" y1="24.0" x2="540" y2="24.0" stroke="#E6E1D8" stroke-dasharray="3 3"/>
+        <text x="34" y="28.0" text-anchor="end" font-size="11" fill="#6F655A">100%</text><polyline fill="none" stroke="#2F6F4E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="42.0,176.0 291.0,24.0 540.0,24.0"/><circle cx="42.0" cy="176.0" r="4.5" fill="#2F6F4E" stroke="#FAF7F2" stroke-width="2"><title>Structural Valid %: 0.0%</title></circle><circle cx="291.0" cy="24.0" r="4.5" fill="#2F6F4E" stroke="#FAF7F2" stroke-width="2"><title>Structural Valid %: 100.0%</title></circle><circle cx="540.0" cy="24.0" r="4.5" fill="#2F6F4E" stroke="#FAF7F2" stroke-width="2"><title>Structural Valid %: 100.0%</title></circle><polyline fill="none" stroke="#C27D38" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="42.0,176.0 291.0,125.4 540.0,24.0"/><circle cx="42.0" cy="176.0" r="4.5" fill="#C27D38" stroke="#FAF7F2" stroke-width="2"><title>Strict Valid %: 0.0%</title></circle><circle cx="291.0" cy="125.4" r="4.5" fill="#C27D38" stroke="#FAF7F2" stroke-width="2"><title>Strict Valid %: 33.3%</title></circle><circle cx="540.0" cy="24.0" r="4.5" fill="#C27D38" stroke="#FAF7F2" stroke-width="2"><title>Strict Valid %: 100.0%</title></circle><polyline fill="none" stroke="#3B6EA5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="42.0,24.0 291.0,24.0 540.0,24.0"/><circle cx="42.0" cy="24.0" r="4.5" fill="#3B6EA5" stroke="#FAF7F2" stroke-width="2"><title>Rule-Verified Checks %: 100.0%</title></circle><circle cx="291.0" cy="24.0" r="4.5" fill="#3B6EA5" stroke="#FAF7F2" stroke-width="2"><title>Rule-Verified Checks %: 100.0%</title></circle><circle cx="540.0" cy="24.0" r="4.5" fill="#3B6EA5" stroke="#FAF7F2" stroke-width="2"><title>Rule-Verified Checks %: 100.0%</title></circle><text x="42.0" y="202" text-anchor="middle" font-size="11" fill="#6F655A">v0.1.0 (12-13)</text><text x="291.0" y="202" text-anchor="middle" font-size="11" fill="#6F655A">v0.2.2 (12-15)</text><text x="540.0" y="202" text-anchor="middle" font-size="11" fill="#6F655A">v0.3.0 (12-16)</text><g transform="translate(42, 12)">
+      <rect width="10" height="10" rx="2" y="-8" fill="#2F6F4E"/>
+      <text x="15" y="0" font-size="11" fill="#3D3127">Structural Valid %</text>
+    </g><g transform="translate(207, 12)">
+      <rect width="10" height="10" rx="2" y="-8" fill="#C27D38"/>
+      <text x="15" y="0" font-size="11" fill="#3D3127">Strict Valid %</text>
+    </g><g transform="translate(372, 12)">
+      <rect width="10" height="10" rx="2" y="-8" fill="#3B6EA5"/>
+      <text x="15" y="0" font-size="11" fill="#3D3127">Rule-Verified Checks %</text>
+    </g>
+  </svg>
+    </div>
+    <div class="card">
+      <h2>Quality Breakdown (Current Cycle)</h2>
+      <svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Quality Breakdown Chart"><text x="140" y="34" text-anchor="end" font-size="12" fill="#2C221A">Rule-Verified Checks</text>
+        <rect x="150" y="20" width="356" height="18" rx="9" fill="#EFEAE2"/>
+        <rect x="150" y="20" width="356.0" height="18" rx="9" fill="#2F6F4E"/>
+        <text x="514" y="34" font-size="11.5" font-weight="600" fill="#3D3127">100%</text><text x="140" y="68" text-anchor="end" font-size="12" fill="#2C221A">Literal Checks</text>
+        <rect x="150" y="54" width="356" height="18" rx="9" fill="#EFEAE2"/>
+        <rect x="150" y="54" width="356.0" height="18" rx="9" fill="#3B6EA5"/>
+        <text x="514" y="68" font-size="11.5" font-weight="600" fill="#3D3127">100%</text><text x="140" y="102" text-anchor="end" font-size="12" fill="#2C221A">Cold-Start Clean</text>
+        <rect x="150" y="88" width="356" height="18" rx="9" fill="#EFEAE2"/>
+        <rect x="150" y="88" width="356.0" height="18" rx="9" fill="#2F6F4E"/>
+        <text x="514" y="102" font-size="11.5" font-weight="600" fill="#3D3127">100%</text><text x="140" y="136" text-anchor="end" font-size="12" fill="#2C221A">Structural Valid</text>
+        <rect x="150" y="122" width="356" height="18" rx="9" fill="#EFEAE2"/>
+        <rect x="150" y="122" width="356.0" height="18" rx="9" fill="#2F6F4E"/>
+        <text x="514" y="136" font-size="11.5" font-weight="600" fill="#3D3127">100%</text><text x="140" y="170" text-anchor="end" font-size="12" fill="#2C221A">Strict Valid (0 warn)</text>
+        <rect x="150" y="156" width="356" height="18" rx="9" fill="#EFEAE2"/>
+        <rect x="150" y="156" width="356.0" height="18" rx="9" fill="#C27D38"/>
+        <text x="514" y="170" font-size="11.5" font-weight="600" fill="#3D3127">100%</text></svg>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Captured Build Plan Token Budget</h2>
+    <svg viewBox="0 0 560 176" width="100%" role="img" aria-label="Plan Token Budget Chart">
+    <rect x="321.0" y="28" width="91.5" height="114" fill="#E6F2EC" rx="4"/>
+    <text x="366.8" y="20" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2F6F4E">Target 3k–4.5k</text><line x1="138.0" y1="28" x2="138.0" y2="142" stroke="#E6E1D8" stroke-dasharray="3 3"/>
+        <text x="138.0" y="164" text-anchor="middle" font-size="10.5" fill="#6F655A">0</text><line x1="260.0" y1="28" x2="260.0" y2="142" stroke="#E6E1D8" stroke-dasharray="3 3"/>
+        <text x="260.0" y="164" text-anchor="middle" font-size="10.5" fill="#6F655A">2k</text><line x1="321.0" y1="28" x2="321.0" y2="142" stroke="#E6E1D8" stroke-dasharray="3 3"/>
+        <text x="321.0" y="164" text-anchor="middle" font-size="10.5" fill="#6F655A">3k</text><line x1="412.5" y1="28" x2="412.5" y2="142" stroke="#E6E1D8" stroke-dasharray="3 3"/>
+        <text x="412.5" y="164" text-anchor="middle" font-size="10.5" fill="#6F655A">4.5k</text><line x1="504.0" y1="28" x2="504.0" y2="142" stroke="#E6E1D8" stroke-dasharray="3 3"/>
+        <text x="504.0" y="164" text-anchor="middle" font-size="10.5" fill="#6F655A">6k</text><text x="128" y="51" text-anchor="end" font-size="12" fill="#2C221A">bb1-plant-care</text>
+        <rect x="138" y="36" width="303.9" height="20" rx="5" fill="#C27D38"/>
+        <text x="447.9" y="51" font-size="11.5" font-weight="600" fill="#3D3127">4,982</text><text x="128" y="89" text-anchor="end" font-size="12" fill="#2C221A">bb2-split-ledger</text>
+        <rect x="138" y="74" width="292.0" height="20" rx="5" fill="#C27D38"/>
+        <text x="436.0" y="89" font-size="11.5" font-weight="600" fill="#3D3127">4,787</text><text x="128" y="127" text-anchor="end" font-size="12" fill="#2C221A">bb3-tool-swap</text>
+        <rect x="138" y="112" width="321.7" height="20" rx="5" fill="#C27D38"/>
+        <text x="465.7" y="127" font-size="11.5" font-weight="600" fill="#3D3127">5,274</text>
+  </svg>
+  </section>
+
+  <section class="card">
+    <h2>Tier 2 Regression Corpus (9/9 Passing)</h2>
+    <table>
+      <thead><tr><th>Fixture</th><th>Status</th><th class="num">Tokens</th><th class="num">Checks</th><th class="num">Open Qs</th><th>Detected Signal</th></tr></thead>
+      <tbody><tr>
+        <td><strong>bb1-plant-care</strong> <span class="tag">captured</span></td>
+        <td><span class="pill good">STRICT PASS</span></td>
+        <td class="num">4,982</td>
+        <td class="num">7</td>
+        <td class="num">6</td>
+        <td><span class="muted">Clean</span></td>
+      </tr><tr>
+        <td><strong>bb2-split-ledger</strong> <span class="tag">captured</span></td>
+        <td><span class="pill warn">PASS · WARN</span></td>
+        <td class="num">4,787</td>
+        <td class="num">7</td>
+        <td class="num">6</td>
+        <td><span class="chip">Port 8000→8080</span></td>
+      </tr><tr>
+        <td><strong>bb3-tool-swap</strong> <span class="tag">captured</span></td>
+        <td><span class="pill warn">PASS · WARN</span></td>
+        <td class="num">5,274</td>
+        <td class="num">6</td>
+        <td class="num">2</td>
+        <td><span class="chip">Port 8000→5000</span></td>
+      </tr><tr>
+        <td><strong>mock-missing-defaults</strong> <span class="tag">mock</span></td>
+        <td><span class="pill warn">PASS · WARN</span></td>
+        <td class="num">321</td>
+        <td class="num">2</td>
+        <td class="num">2</td>
+        <td><span class="chip">1 missing default</span></td>
+      </tr><tr>
+        <td><strong>mock-port-and-math-conflict</strong> <span class="tag">mock</span></td>
+        <td><span class="pill warn">PASS · WARN</span></td>
+        <td class="num">365</td>
+        <td class="num">2</td>
+        <td class="num">1</td>
+        <td><span class="chip">Port 8000→5000</span></td>
+      </tr><tr>
+        <td><strong>mock-legacy-suggestions-trap</strong> <span class="tag">mock</span></td>
+        <td><span class="pill good">STRICT PASS</span></td>
+        <td class="num">311</td>
+        <td class="num">2</td>
+        <td class="num">1</td>
+        <td><span class="muted">Clean</span></td>
+      </tr><tr>
+        <td><strong>sum1-sparse-brief</strong> <span class="tag">summary</span></td>
+        <td><span class="pill warn">SUMMARY INTAKE</span></td>
+        <td class="num">270</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td><span class="chip">2/6 essentials · 3 ambig.</span></td>
+      </tr><tr>
+        <td><strong>sum2-bloated-prd</strong> <span class="tag">summary</span></td>
+        <td><span class="pill warn">SUMMARY INTAKE</span></td>
+        <td class="num">651</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td><span class="chip">5/6 essentials · 4 ambig.</span></td>
+      </tr><tr>
+        <td><strong>sum3-technical-rfc</strong> <span class="tag">summary</span></td>
+        <td><span class="pill warn">SUMMARY INTAKE</span></td>
+        <td class="num">737</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td><span class="chip">5/6 essentials · 0 ambig.</span></td>
+      </tr></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Bridge App Workflow Action Queue</h2>
+      <button type="button" id="copy-findings-btn" class="copy-btn">Copy Findings</button>
+    </div>
+    <table>
+      <thead><tr><th>Priority</th><th>Area</th><th>Observed Issue</th><th>Suggested Fix</th></tr></thead>
+      <tbody><tr><td colspan="4" class="muted">No Bridge App workflow findings queued for this cycle.</td></tr></tbody>
+    </table>
+  </section>
+
+  <footer>Generated by <code>scripts/eval-corpus.mjs --html</code> · Zero external dependencies · Safe offline viewing</footer>
+</div>
+<script type="application/json" id="findings-clipboard-data">"Bridge App Build Plan Workflow Findings (2026-12-16-m3-summary-input · BridgeBuild v0.3.0)\n\nAll queued findings are resolved."</script>
+<script>
+(() => {
+  const btn = document.getElementById('copy-findings-btn');
+  const dataEl = document.getElementById('findings-clipboard-data');
+  if (!btn || !dataEl) return;
+  const text = JSON.parse(dataEl.textContent || '""');
+  const markCopied = () => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy Findings'; btn.classList.remove('copied'); }, 2000);
+  };
+  const fallbackCopy = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    markCopied();
+  };
+  btn.addEventListener('click', async () => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        markCopied();
+      } else {
+        fallbackCopy();
+      }
+    } catch {
+      fallbackCopy();
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Zero-dependency Build Plan validator for BridgeBuild (supports v0.14+/v0.18+ and legacy pre-v0.14 formats).
+// Zero-dependency Build Plan & Project Summary validator for BridgeBuild (supports v0.14+/v0.18+, legacy pre-v0.14, and arbitrary project summary documents).
 // Usage:
-//   node skills/bridge-build/scripts/validate-plan.mjs <plan-dir> [--json] [--strict]
-//   node scripts/validate-plan.mjs <plan-dir> [--json] [--strict]
+//   node skills/bridge-build/scripts/validate-plan.mjs <plan-dir-or-summary-file> [--json] [--strict]
+//   node scripts/validate-plan.mjs <plan-dir-or-summary-file> [--json] [--strict]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +28,92 @@ export const LEGACY_FILES = [
   '05_tasks.md',
   '06_acceptance.md',
   '07_scope.md',
+];
+
+export const ALPHA_ESSENTIALS = [
+  {
+    id: 'goal_and_user',
+    label: 'Goal & target user',
+    pattern: /\b(problem|idea|goal|purpose|overview|summary|audience|target user|persona|who it is for|users?)\b/i,
+  },
+  {
+    id: 'scope_boundaries',
+    label: 'Alpha scope & out-of-scope boundaries',
+    pattern: /\b(out of scope|non-?goals?|deferred|post-?alpha|v2|excludes?|won'?t|not included|alpha scope|mvp)\b/i,
+  },
+  {
+    id: 'stack_and_constraints',
+    label: 'Tech stack & local constraints',
+    pattern: /\b(tech stack|language|framework|python|rust|node(?:\.js)?|typescript|javascript|flask|fastapi|express|sqlite|localhost|127\.0\.0\.1|port\s+\d+|dependencies|packages|constraints|local-?only)\b/i,
+  },
+  {
+    id: 'rules_and_examples',
+    label: 'Product rules & worked examples',
+    pattern: /\b(rules?|validation|edge cases?|invariants?|formula|calculation|worked example|expected|must\b|behavior|workflow)\b/i,
+  },
+  {
+    id: 'standins_and_seed_data',
+    label: 'Stand-ins & sample/seed data',
+    pattern: /\b(stand-?ins?|mock|stub|seed(?:ed)?|sample data|fixtures?|demo data|local file|fake)\b/i,
+  },
+  {
+    id: 'verifiable_checks',
+    label: 'Verifiable acceptance / review checks',
+    pattern: /\b(acceptance|review checks?|test plan|verification|verify|given\b[\s\S]{0,60}\bwhen\b|curl\b|pytest|node --test|cargo test|status\s+(?:200|201|400|404)|click-?through|smoke test)\b/i,
+  },
+];
+
+const SUMMARY_EXTENSIONS = new Set(['.md', '.markdown', '.mdx', '.txt']);
+const PRIORITY_SUMMARY_NAMES = [
+  'project_summary.md',
+  'project-summary.md',
+  'summary.md',
+  'prd.md',
+  'spec.md',
+  'brief.md',
+  'design.md',
+  'rfc.md',
+  'proposal.md',
+  'overview.md',
+  'project_summary.txt',
+  'prd.txt',
+  'spec.txt',
+  'readme.md',
+];
+const IGNORED_SUMMARY_NAMES = new Set([
+  'license',
+  'license.md',
+  'license.txt',
+  'changelog.md',
+  'contributing.md',
+  'code_of_conduct.md',
+  'security.md',
+  'tasks.md',
+  'agents.md',
+  'claude.md',
+]);
+const EXISTING_PROJECT_MARKERS = new Set([
+  'package.json',
+  'pyproject.toml',
+  'requirements.txt',
+  'cargo.toml',
+  'go.mod',
+  'pom.xml',
+  'build.gradle',
+  'pubspec.yaml',
+  'agents.md',
+  'src',
+  'app',
+  'lib',
+]);
+
+const AMBIGUITY_PATTERNS = [
+  { id: 'tbd', re: /\b(?:TBD|TBC|to be decided|to be determined)\b/i },
+  { id: 'todo', re: /\b(?:TODO|FIXME)\b/ },
+  { id: 'question_marks', re: /\?\?\?/ },
+  { id: 'open_choice', re: /\b(?:or similar|as appropriate|pick a\b|choose a\b|of your choice|etc\.?\s*\(?TBD\)?)\b/i },
+  { id: 'open_question', re: /\b(?:open questions?|unresolved|decide later)\b/i },
+  { id: 'deferred_candidate', re: /\b(?:nice to have|maybe later)\b/i },
 ];
 
 const CLARIFICATION_RE = /\[NEEDS CLARIFICATION(?::[^\]]*)?\]/gi;
@@ -168,16 +254,181 @@ function findUnfilledPlaceholders(markdown) {
   return [...new Set(matches)];
 }
 
-export function validatePlan(planDir) {
-  const resolvedDir = path.resolve(planDir);
+function detectCandidateSummaryFiles(dirPath) {
+  const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+  const readableDocs = entries
+    .filter((entry) => entry.isFile())
+    .map((entry) => entry.name)
+    .filter((name) => {
+      const lower = name.toLowerCase();
+      if (IGNORED_SUMMARY_NAMES.has(lower)) return false;
+      return SUMMARY_EXTENSIONS.has(path.extname(lower));
+    });
+
+  if (readableDocs.length === 0) return [];
+
+  const lowerToActual = new Map(readableDocs.map((n) => [n.toLowerCase(), n]));
+  const prioritized = [];
+  for (const preferred of PRIORITY_SUMMARY_NAMES) {
+    if (lowerToActual.has(preferred)) {
+      prioritized.push(lowerToActual.get(preferred));
+    }
+  }
+  if (prioritized.length > 0) {
+    return prioritized.slice(0, 5);
+  }
+  return readableDocs.sort().slice(0, 5);
+}
+
+function detectSuggestedPlanDir(dirPath, summaryFileNames) {
+  const summarySet = new Set(summaryFileNames.map((n) => n.toLowerCase()));
+  const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+  for (const entry of entries) {
+    const lower = entry.name.toLowerCase();
+    if (lower === '.git' || lower === '.gitignore' || lower === '.bridge-plan') continue;
+    if (summarySet.has(lower)) continue;
+    if (EXISTING_PROJECT_MARKERS.has(lower)) return './.bridge-plan';
+    if (entry.isDirectory() && !lower.startsWith('.')) return './.bridge-plan';
+    if (entry.isFile() && !SUMMARY_EXTENSIONS.has(path.extname(lower))) return './.bridge-plan';
+  }
+  return './';
+}
+
+function scanAmbiguitySignals(fileName, text) {
+  const signals = [];
+  const lines = text.split(/\r?\n/);
+  let inFence = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^\s*`{3,}/.test(line)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+    // Skip markdown section headings so structural headers (e.g. "## Open Questions") do not inflate inline ambiguity counts.
+    if (/^\s*#{1,6}\s+/.test(line)) continue;
+    for (const { id, re } of AMBIGUITY_PATTERNS) {
+      if (re.test(line)) {
+        signals.push({
+          file: fileName,
+          line: i + 1,
+          signal: id,
+          excerpt: line.trim().slice(0, 140),
+        });
+        break;
+      }
+    }
+  }
+  return signals;
+}
+
+function validateSummaryInput(resolvedTarget, isFile) {
+  const dir = isFile ? path.dirname(resolvedTarget) : resolvedTarget;
+  const summaryFiles = isFile ? [path.basename(resolvedTarget)] : detectCandidateSummaryFiles(resolvedTarget);
+  const errors = [];
+  const warnings = [];
+  const clarifications = [];
+  const ambiguitySignals = [];
+  const filesPresent = [];
+  let combinedText = '';
+  let totalChars = 0;
+
+  for (const name of summaryFiles) {
+    const fullPath = isFile ? resolvedTarget : path.join(dir, name);
+    const text = fs.readFileSync(fullPath, 'utf8');
+    if (text.includes('\u0000')) {
+      errors.push(`File appears to be binary, not a text summary document: ${name}`);
+      continue;
+    }
+    filesPresent.push(name);
+    totalChars += text.length;
+    combinedText += `\n${text}`;
+    if (text.trim().length < 20) {
+      errors.push(`Summary file appears empty or too short: ${name}`);
+    }
+    const lines = text.split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      const matches = line.match(CLARIFICATION_RE);
+      if (matches) {
+        for (const match of matches) {
+          clarifications.push({ file: name, line: idx + 1, marker: match });
+        }
+      }
+    });
+    ambiguitySignals.push(...scanAmbiguitySignals(name, text));
+  }
+
+  const estimatedTokens = Math.ceil(totalChars / 4);
+  const suggestedPlanDir = detectSuggestedPlanDir(dir, filesPresent);
+  const missingEssentials = ALPHA_ESSENTIALS
+    .filter((e) => !e.pattern.test(combinedText))
+    .map((e) => e.id);
+
+  warnings.push(
+    `Summary input detected (${filesPresent.join(', ')}): synthesize a v0.14+ Build Plan into ${suggestedPlanDir} (Phase 0.5) and validate with --strict before building.`
+  );
+  if (estimatedTokens > 0 && estimatedTokens < 60) {
+    warnings.push(
+      `Summary is very short (~${estimatedTokens} tokens). Expect several blocking Open Decisions in Phase 0.5/Phase 1.`
+    );
+  }
+  if (estimatedTokens > 8000) {
+    warnings.push(
+      `Summary is ~${estimatedTokens} tokens (>8,000). Distill strictly to one core alpha feature (~3,000–4,500 tokens) and defer extras to Post-Alpha Ideas (Deferred).`
+    );
+  }
+  if (missingEssentials.length > 0) {
+    warnings.push(
+      `Summary is missing ${missingEssentials.length}/6 Alpha Essentials: ${missingEssentials.join(', ')}.`
+    );
+  }
+  if (ambiguitySignals.length > 0) {
+    warnings.push(
+      `Summary contains ${ambiguitySignals.length} ambiguity/open-choice signal(s) to resolve into 05_open_questions.md.`
+    );
+  }
+
+  return {
+    ok: errors.length === 0,
+    dir,
+    target: resolvedTarget,
+    format: 'summary',
+    readyToBuild: false,
+    needsSynthesis: true,
+    suggestedPlanDir,
+    summaryFiles: filesPresent,
+    filesPresent,
+    filesMissing: [],
+    estimatedTokens,
+    reviewChecksCount: 0,
+    openDecisionsCount: 0,
+    missingDefaultsCount: 0,
+    deferredIdeasCount: 0,
+    suggestionsCount: 0,
+    portMismatch: null,
+    missingEssentials,
+    ambiguitySignals,
+    clarifications,
+    errors,
+    warnings,
+  };
+}
+
+export function validatePlan(planPath) {
+  const resolvedPath = path.resolve(planPath);
   const errors = [];
   const warnings = [];
 
-  if (!fs.existsSync(resolvedDir) || !fs.statSync(resolvedDir).isDirectory()) {
+  if (!fs.existsSync(resolvedPath)) {
     return {
       ok: false,
-      dir: resolvedDir,
+      dir: resolvedPath,
+      target: resolvedPath,
       format: 'unknown',
+      readyToBuild: false,
+      needsSynthesis: false,
+      suggestedPlanDir: null,
+      summaryFiles: [],
       filesPresent: [],
       filesMissing: [],
       estimatedTokens: 0,
@@ -187,12 +438,46 @@ export function validatePlan(planDir) {
       deferredIdeasCount: 0,
       suggestionsCount: 0,
       portMismatch: null,
+      missingEssentials: [],
+      ambiguitySignals: [],
       clarifications: [],
-      errors: [`Directory does not exist: ${resolvedDir}`],
+      errors: [`Path does not exist: ${resolvedPath}`],
       warnings: [],
     };
   }
 
+  const stat = fs.statSync(resolvedPath);
+  if (stat.isFile()) {
+    return validateSummaryInput(resolvedPath, true);
+  }
+  if (!stat.isDirectory()) {
+    return {
+      ok: false,
+      dir: resolvedPath,
+      target: resolvedPath,
+      format: 'unknown',
+      readyToBuild: false,
+      needsSynthesis: false,
+      suggestedPlanDir: null,
+      summaryFiles: [],
+      filesPresent: [],
+      filesMissing: [],
+      estimatedTokens: 0,
+      reviewChecksCount: 0,
+      openDecisionsCount: 0,
+      missingDefaultsCount: 0,
+      deferredIdeasCount: 0,
+      suggestionsCount: 0,
+      portMismatch: null,
+      missingEssentials: [],
+      ambiguitySignals: [],
+      clarifications: [],
+      errors: [`Path is neither a directory nor a readable file: ${resolvedPath}`],
+      warnings: [],
+    };
+  }
+
+  const resolvedDir = resolvedPath;
   const hasV014Marker = fs.existsSync(path.join(resolvedDir, '00_start_here.md'));
   const hasLegacyMarker = fs.existsSync(path.join(resolvedDir, '00_index.md'));
 
@@ -205,7 +490,13 @@ export function validatePlan(planDir) {
     format = 'legacy';
     expectedFiles = LEGACY_FILES;
   } else {
-    errors.push('Could not detect Build Plan format: missing both 00_start_here.md (v0.14+) and 00_index.md (legacy).');
+    const candidateSummaries = detectCandidateSummaryFiles(resolvedDir);
+    if (candidateSummaries.length > 0) {
+      return validateSummaryInput(resolvedDir, false);
+    }
+    errors.push(
+      'Could not detect Build Plan or project summary document: missing 00_start_here.md (v0.14+), 00_index.md (legacy), and any readable markdown/text summary file.'
+    );
   }
 
   const filesPresent = [];
@@ -322,7 +613,12 @@ export function validatePlan(planDir) {
   return {
     ok: errors.length === 0,
     dir: resolvedDir,
+    target: resolvedDir,
     format,
+    readyToBuild: errors.length === 0,
+    needsSynthesis: false,
+    suggestedPlanDir: null,
+    summaryFiles: [],
     filesPresent,
     filesMissing,
     estimatedTokens,
@@ -332,6 +628,8 @@ export function validatePlan(planDir) {
     deferredIdeasCount,
     suggestionsCount: deferredIdeasCount,
     portMismatch,
+    missingEssentials: [],
+    ambiguitySignals: [],
     clarifications,
     errors,
     warnings,
@@ -341,15 +639,24 @@ export function validatePlan(planDir) {
 export function printHumanReport(result) {
   const status = result.ok ? 'PASS' : 'FAIL';
   console.log(`BridgeBuild Plan Validation: ${status}`);
-  console.log(`Directory:        ${result.dir}`);
+  console.log(`Target:           ${result.target ?? result.dir}`);
   console.log(`Format:           ${result.format}`);
-  console.log(`Files present:    ${result.filesPresent.length}/${result.filesPresent.length + result.filesMissing.length}`);
-  console.log(`Estimated size:   ~${result.estimatedTokens} tokens`);
-  console.log(`Review checks:    ${result.reviewChecksCount}`);
-  if (result.format === 'v0.14+') {
-    const missingNote = result.missingDefaultsCount > 0 ? `, ${result.missingDefaultsCount} missing Default` : '';
-    console.log(`Open decisions:   ${result.openDecisionsCount} (Phase 1 Ask${missingNote})`);
-    console.log(`Deferred ideas:   ${result.deferredIdeasCount} (Post-Alpha, non-blocking)`);
+  if (result.format === 'summary') {
+    console.log(`Summary files:    ${result.summaryFiles.join(', ')}`);
+    console.log(`Suggested output: ${result.suggestedPlanDir} (Phase 0.5 Synthesis)`);
+    console.log(`Estimated size:   ~${result.estimatedTokens} tokens`);
+    const covered = ALPHA_ESSENTIALS.length - result.missingEssentials.length;
+    console.log(`Alpha essentials: ${covered}/${ALPHA_ESSENTIALS.length}`);
+    console.log(`Ambiguity flags:  ${result.ambiguitySignals.length}`);
+  } else {
+    console.log(`Files present:    ${result.filesPresent.length}/${result.filesPresent.length + result.filesMissing.length}`);
+    console.log(`Estimated size:   ~${result.estimatedTokens} tokens`);
+    console.log(`Review checks:    ${result.reviewChecksCount}`);
+    if (result.format === 'v0.14+') {
+      const missingNote = result.missingDefaultsCount > 0 ? `, ${result.missingDefaultsCount} missing Default` : '';
+      console.log(`Open decisions:   ${result.openDecisionsCount} (Phase 1 Ask${missingNote})`);
+      console.log(`Deferred ideas:   ${result.deferredIdeasCount} (Post-Alpha, non-blocking)`);
+    }
   }
   console.log(`Clarifications:   ${result.clarifications.length}`);
 
@@ -360,6 +667,12 @@ export function printHumanReport(result) {
   if (result.warnings.length > 0) {
     console.log('\nWarnings:');
     for (const warn of result.warnings) console.log(`  - ${warn}`);
+  }
+  if (result.format === 'summary' && result.ambiguitySignals.length > 0) {
+    console.log('\nAmbiguity signals:');
+    for (const s of result.ambiguitySignals.slice(0, 10)) {
+      console.log(`  - ${s.file}:${s.line} [${s.signal}] ${s.excerpt}`);
+    }
   }
   if (result.clarifications.length > 0) {
     console.log('\nClarification markers:');
@@ -377,7 +690,7 @@ export function runCli(argv = process.argv.slice(2)) {
   const strict = flags.has('--strict');
 
   const result = validatePlan(targetDir);
-  const strictPassed = result.ok && result.warnings.length === 0;
+  const strictPassed = result.ok && result.warnings.length === 0 && !result.needsSynthesis;
   const passed = strict ? strictPassed : result.ok;
 
   if (asJson) {

@@ -1,7 +1,7 @@
 {
   "name": "bridge-build",
-  "version": "0.2.2",
-  "description": "Execute portable markdown Build Plans (AGENTS.md + 00_start_here.md..06_research.md) with AI coding agents to build a verified alpha without scope drift.",
+  "version": "0.3.0",
+  "description": "Execute portable markdown Build Plans or synthesize one from any project summary document (PRD, RFC, brief, README) to build a verified alpha without scope drift.",
   "author": {
     "name": "HyunKi Lee",
     "url": "https://bridgedev.io"

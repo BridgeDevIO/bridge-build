@@ -1,13 +1,15 @@
 ---
-description: Execute a Bridge Build Plan (00_start_here.md..06_research.md + AGENTS.md) in disciplined Ask -> Scoped Build -> Verify phases.
+description: Execute a Bridge Build Plan (00_start_here.md..06_research.md + AGENTS.md) or any arbitrary project summary document (PRD, RFC, brief, README) in disciplined Intake -> Ask -> Scoped Build -> Verify phases.
 alwaysApply: false
 ---
 
 # BridgeBuild — Alpha Execution Rule
 
-When the workspace contains a Build Plan (`00_start_here.md`..`06_research.md`, or pre-0.14 `00_index.md`..`07_scope.md`):
+When the workspace contains a Build Plan (`00_start_here.md`..`06_research.md`, or pre-0.14 `00_index.md`..`07_scope.md`) **or** an arbitrary project summary document (`PRD.md`, `SPEC.md`, `PROJECT_SUMMARY.md`, `README.md`, or notes):
 
-1. **Preflight:** Read `AGENTS.md` and `00_start_here.md` (or `00_index.md`) first, then read every numbered plan file in order. Check for cross-file contradictions (localhost port mismatches, selectors/contracts appearing only in `04_review_checks.md`, or missing defaults in `05_open_questions.md`) before writing code.
+1. **Preflight & Summary Intake (Phase 0 / 0.5):**
+   - If a Build Plan exists, read `AGENTS.md` and `00_start_here.md` (or `00_index.md`) first, then read every numbered plan file in order and check for cross-file contradictions (localhost port mismatches, selectors/contracts appearing only in `04_review_checks.md`, or missing defaults in `05_open_questions.md`).
+   - If only a project summary document exists (`format: summary`), do **not** jump straight into coding: synthesize a tight `v0.14+` Build Plan (~3,000–4,500 tokens) into `./` (greenfield) or `./.bridge-plan/` (existing repo) without overwriting the source doc. Preserve explicit user decisions verbatim, route real ambiguities to `05_open_questions.md` (`## Open Decisions` with explicit **Default** lines), quarantine nice-to-haves under `## Post-Alpha Ideas (Deferred)`, define concrete contracts/stand-ins/runnable checks on a consistent localhost port, and self-validate strictly before Phase 1.
 2. **Phase 1 — Ask (Bounded):** Surface all blocking open decisions from `05_open_questions.md` (numbered items or `### Question N` headings) and any `[NEEDS CLARIFICATION: ...]` markers in one numbered batch. Wait once for the user's answers; apply each question's declared default for anything left unanswered. **Precedence:** Even if `00_start_here.md` mentions taking defaults for "suggestions", never block on or auto-implement `Post-Alpha Ideas (Deferred)` (or legacy `Suggestions`) unless the user explicitly opts in — summarize them at handoff.
 3. **Phase 2 — Plan (`TASKS.md`):** Write an ordered `TASKS.md` in the project root derived from `02_end_point.md`, `03_constraints.md`, and `04_review_checks.md`. Every task must have a concrete verification step.
 4. **Phase 3 — Build Loop (No Scope Creep):**

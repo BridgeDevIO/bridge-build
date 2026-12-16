@@ -1,8 +1,8 @@
 # BridgeBuild
 
-A portable, cross-tool skill and plugin for AI coding agents (**Claude Code**, **Antigravity**, **Codex**, and **Cursor**) that turns a markdown **Build Plan** into a verified local alpha — without context rot or scope drift.
+A portable, cross-tool skill and plugin for AI coding agents (**Claude Code**, **Antigravity**, **Codex**, and **Cursor**) that turns a markdown **Build Plan** — **or any arbitrary project summary document** (`PRD.md`, `SPEC.md`, `PROJECT_SUMMARY.md`, `README.md`, or rough notes) — into a verified local alpha without context rot or scope drift.
 
-Build Plans are short, structured markdown spec sets (~3,000–4,500 tokens total) you can write by hand using [`templates/`](templates/) or generate from mobile notes with [Bridge](https://bridgedev.io).
+Build Plans are short, structured markdown spec sets (~3,000–4,500 tokens total) you can synthesize automatically from any project summary via BridgeBuild's **Phase 0.5 Summary Intake**, write by hand using [`templates/`](templates/), or generate from mobile notes with [Bridge](https://bridgedev.io).
 
 ---
 
@@ -43,9 +43,9 @@ Run `npx skills add BridgeDevIO/bridge-build`, or copy [`.cursor/rules/bridge-bu
 
 Handing a coding agent a vague prompt or a sprawling 40-page doc usually leads to the same failure modes: unapproved packages, half-wired UI buttons, silent assumptions, and claiming "done" without running end-to-end checks.
 
-BridgeBuild gives your coding agent a strict execution contract backed by a fixed 7-file Build Plan layout:
+BridgeBuild gives your coding agent a strict execution contract backed by a fixed 7-file Build Plan layout (and compiles arbitrary project summaries into that layout first):
 
-1. **Preflight & Validate** — Reads the entire plan before writing code and checks required files, markers, missing defaults, and cross-file localhost port parity with [`skills/bridge-build/scripts/validate-plan.mjs`](skills/bridge-build/scripts/validate-plan.mjs).
+1. **Preflight & Summary Intake (Phase 0 / 0.5)** — Detects `v0.14+` Build Plans, legacy pre-v0.14 plans, or arbitrary project summary documents (`PRD.md`, `SPEC.md`, `PROJECT_SUMMARY.md`, `README.md`) via [`skills/bridge-build/scripts/validate-plan.mjs`](skills/bridge-build/scripts/validate-plan.mjs). For raw summaries, audits 6 Alpha Essentials + ambiguity signals and synthesizes a strict-validated `v0.14+` Build Plan into `./` (greenfield) or `./.bridge-plan/` (existing repos) without overwriting existing files.
 2. **Ask (Once, Bounded)** — Surfaces blocking choices from `05_open_questions.md` in one numbered batch and applies declared defaults only to `Open Decisions` (keeping `Post-Alpha Ideas (Deferred)` out of alpha unless explicitly opted in).
 3. **Scoped Build Loop** — Maintains `TASKS.md`, enforces exact language/package/scope boundaries from `03_constraints.md`, and wires declared stand-ins + sample data from `02_end_point.md`.
 4. **Verification Gate & Clean Handoff** — Runs every check in `04_review_checks.md` (preserving `02_end_point.md` invariants if a check contains a spec contradiction), resets verification-mutated local data for a clean cold start, and outputs an Alpha Handoff report.
@@ -67,11 +67,11 @@ Drop these files at your project root (see [`templates/`](templates/) for blank 
 | `05_open_questions.md` | Blocking open decisions (with defaults) plus non-blocking `Post-Alpha Ideas (Deferred)` |
 | `06_research.md` | Rationale for the chosen language and packages |
 
-*(Supports both Bridge v0.18+ heading-style plans, open v0.14+ numbered plans, and pre-v0.14 legacy `00_index.md`..`07_scope.md` plans automatically.)*
+*(Supports Bridge v0.18+ heading-style plans, open v0.14+ numbered plans, pre-v0.14 legacy `00_index.md`..`07_scope.md` plans, and arbitrary project summary documents automatically.)*
 
 ---
 
-## Validate Any Build Plan (Zero Dependencies)
+## Validate Any Build Plan or Project Summary (Zero Dependencies)
 
 Requires Node.js 20+ (no `npm install` needed):
 
@@ -79,8 +79,9 @@ Requires Node.js 20+ (no `npm install` needed):
 # Validate the included worked example (strict mode)
 npm run validate:example
 
-# Validate your own Build Plan folder (JSON output supported with --json, warnings-as-errors with --strict)
+# Validate your own Build Plan folder OR audit an arbitrary project summary doc (JSON supported with --json)
 node scripts/validate-plan.mjs /path/to/your-project --json
+node scripts/validate-plan.mjs /path/to/PRD.md --json
 ```
 
 Run the built-in test suite:
