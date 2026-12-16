@@ -248,21 +248,28 @@ function buildQualityBreakdownSvg(curr) {
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Quality Breakdown Chart">${bars}</svg>`;
 }
 
+const DEFAULT_BRIDGE_FINDINGS = [
+  { sev: 'HIGH', status: 'open', area: 'Port Parity', issue: '03_constraints.md hardcodes :8000 while checks test :8080 / :5000', fix: 'Inject single DecisionRecord port into both files' },
+  { sev: 'HIGH', status: 'open', area: 'Hidden Contracts', issue: 'Element IDs, routes & hooks appear only in 04_review_checks.md', fix: 'Render selector & route table in 02_end_point.md' },
+  { sev: 'MED', status: 'open', area: '00_start_here.md', issue: 'Says "Take the default of any suggestion too"', fix: 'Align with Post-Alpha Ideas (Deferred) rule' },
+  { sev: 'MED', status: 'open', area: 'Check Accuracy', issue: 'BB2 Check 6 1-cent math error; BB1 hardcoded 2025 seed dates', fix: 'Validate sum invariants & use relative dates' },
+];
+
 export function renderHtmlReport({
   manifestPath = MANIFEST_PATH,
   historyPath = HISTORY_PATH,
   title = 'BridgeBuild Monthly Maintenance Report',
-  bridgeFindings = [
-    { sev: 'HIGH', area: 'Port Parity', issue: '03_constraints.md hardcodes :8000 while checks test :8080 / :5000', fix: 'Inject single DecisionRecord port into both files' },
-    { sev: 'HIGH', area: 'Hidden Contracts', issue: 'Element IDs, routes & hooks appear only in 04_review_checks.md', fix: 'Render selector & route table in 02_end_point.md' },
-    { sev: 'MED', area: '00_start_here.md', issue: 'Says "Take the default of any suggestion too"', fix: 'Align with Post-Alpha Ideas (Deferred) rule' },
-    { sev: 'MED', area: 'Check Accuracy', issue: 'BB2 Check 6 1-cent math error; BB1 hardcoded 2025 seed dates', fix: 'Validate sum invariants & use relative dates' },
-  ],
+  bridgeFindings = null,
 } = {}) {
   const corpus = evaluateCorpus(manifestPath);
   const entries = loadHistory(historyPath);
   const curr = entries[entries.length - 1];
   const prev = entries.length > 1 ? entries[entries.length - 2] : null;
+  const findings = Array.isArray(bridgeFindings)
+    ? bridgeFindings
+    : Array.isArray(curr.bridgeFindings)
+      ? curr.bridgeFindings
+      : DEFAULT_BRIDGE_FINDINGS;
 
   const fmtPct = (n) => `${(n * 100).toFixed(0)}%`;
   const fmtDelta = (c, p, isPct = false) => {
@@ -329,22 +336,32 @@ export function renderHtmlReport({
     })
     .join('');
 
-  const findingRows = bridgeFindings
-    .map((f) => `<tr>
-      <td><span class="pill ${f.sev === 'HIGH' ? 'bad' : 'warn'}">${esc(f.sev)}</span></td>
+  const openFindings = findings.filter((f) => (f.status ?? 'open') !== 'resolved');
+  const findingRows = findings.length === 0
+    ? '<tr><td colspan="4" class="muted">No Bridge App workflow findings queued for this cycle.</td></tr>'
+    : findings
+        .map((f) => {
+          const isResolved = (f.status ?? 'open') === 'resolved';
+          const pillClass = isResolved ? 'good' : f.sev === 'HIGH' ? 'bad' : 'warn';
+          const pillText = isResolved ? 'RESOLVED' : f.sev;
+          return `<tr>
+      <td><span class="pill ${pillClass}">${esc(pillText)}</span></td>
       <td><strong>${esc(f.area)}</strong></td>
       <td>${esc(f.issue)}</td>
       <td>${esc(f.fix)}</td>
-    </tr>`)
-    .join('');
+    </tr>`;
+        })
+        .join('');
 
-  const findingsPlainText = [
-    `Bridge App Build Plan Workflow Findings (${curr.cycle} · BridgeBuild v${curr.version})`,
-    '',
-    ...bridgeFindings.map(
-      (f, idx) => `${idx + 1}. [${f.sev}] ${f.area}: ${f.issue}\n   Suggested fix: ${f.fix}`
-    ),
-  ].join('\n');
+  const findingsPlainText = openFindings.length === 0
+    ? `Bridge App Build Plan Workflow Findings (${curr.cycle} · BridgeBuild v${curr.version})\n\nAll queued findings are resolved.`
+    : [
+        `Bridge App Build Plan Workflow Findings (${curr.cycle} · BridgeBuild v${curr.version})`,
+        '',
+        ...openFindings.map(
+          (f, idx) => `${idx + 1}. [${f.sev}] ${f.area}: ${f.issue}\n   Suggested fix: ${f.fix}`
+        ),
+      ].join('\n');
   const safeFindingsJson = JSON.stringify(findingsPlainText).replaceAll('<', '\\u003c');
 
   return `<!doctype html>
