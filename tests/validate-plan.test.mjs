@@ -6,7 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { validatePlan, V014_FILES, LEGACY_FILES } from '../scripts/validate-plan.mjs';
-import { evaluateCorpus, formatMetricsDiff } from '../scripts/eval-corpus.mjs';
+import { evaluateCorpus, formatMetricsDiff, renderHtmlReport } from '../scripts/eval-corpus.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VALIDATOR_PATH = path.join(ROOT, 'scripts', 'validate-plan.mjs');
@@ -405,4 +405,10 @@ test('Tier 2 regression corpus (captured M1-A plans + targeted mocks) matches ma
   const diffMd = formatMetricsDiff();
   assert.ok(diffMd.includes('BridgeBuild 8-Metric Scorecard Diff'));
   assert.ok(diffMd.includes('Structural Validator Pass Rate'));
+
+  const html = renderHtmlReport();
+  assert.ok(html.startsWith('<!doctype html>'));
+  assert.ok(html.includes('Scorecard Trend Chart'));
+  assert.ok(html.includes('Plan Token Budget Chart'));
+  assert.ok(html.includes('Quality Breakdown Chart'));
 });

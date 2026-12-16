@@ -71,6 +71,6 @@ Every monthly cycle (whether PASS or PAUSED for feedback) must emit **two artifa
    - Append the cycle entry to `metrics/history.jsonl`.
    - Run `npm run metrics:diff` and include the exact 8-metric delta table in the PR/summary.
    - Wait for HyunKi's explicit approval before merging to `main` or cutting a SemVer tag.
-2. **Bridge Dev Handoff Report:**
-   - Fill out `docs/bridge-dev-handoff-template.md`, save the dated report to `metrics/reports/YYYY-MM-handoff.md`, and summarize it in chat with observed Build Plan ambiguity trends, validator warnings/defects, and concrete prompt/schema improvement suggestions for Bridge dev.
-   - Deliver the report for founder review before sharing with Bridge developers.
+2. **Visual HTML Maintenance & Bridge Dev Handoff Report:**
+   - Generate the visual HTML report with inline SVG plots (trend, quality breakdown, token budget) and compact action tables via `node scripts/eval-corpus.mjs --html metrics/reports/YYYY-MM-handoff.html` (or `npm run metrics:report` for `latest-handoff.html`), updating any cycle-specific Bridge App findings cleanly.
+   - Link the generated HTML report in chat with a concise 3–5 bullet summary for founder review before sharing findings with Bridge developers.
