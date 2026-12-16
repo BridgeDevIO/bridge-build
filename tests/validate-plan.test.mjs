@@ -6,6 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { validatePlan, V014_FILES, LEGACY_FILES } from '../scripts/validate-plan.mjs';
+import { evaluateCorpus, formatMetricsDiff } from '../scripts/eval-corpus.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VALIDATOR_PATH = path.join(ROOT, 'scripts', 'validate-plan.mjs');
@@ -390,4 +391,18 @@ test('all plugin manifests declare the exact same SemVer version', () => {
       'plugins/claude-bridge-build must stay markdown/JSON/image-only for Anthropic Directory compliance'
     );
   }
+});
+
+test('Tier 2 regression corpus (captured M1-A plans + targeted mocks) matches manifest expectations', () => {
+  const report = evaluateCorpus();
+  assert.equal(report.total, 6);
+  assert.equal(
+    report.ok,
+    true,
+    `Tier 2 corpus mismatches:\n${report.results.filter((r) => !r.passed).map((r) => `${r.slug}: ${r.mismatches.join('; ')}`).join('\n')}`
+  );
+
+  const diffMd = formatMetricsDiff();
+  assert.ok(diffMd.includes('BridgeBuild 8-Metric Scorecard Diff'));
+  assert.ok(diffMd.includes('Structural Validator Pass Rate'));
 });

@@ -14,7 +14,9 @@
   },
   "scripts": {
     "test": "node --test",
-    "validate:example": "node scripts/validate-plan.mjs examples/reading-list-alpha --strict"
+    "validate:example": "node scripts/validate-plan.mjs examples/reading-list-alpha --strict",
+    "eval:corpus": "node scripts/eval-corpus.mjs",
+    "metrics:diff": "node scripts/eval-corpus.mjs --diff"
   },
   "engines": {
     "node": ">=20.0.0"

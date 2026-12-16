@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "description": "Tier 2 deterministic regression corpus for BridgeBuild monthly maintenance cycles (captured real Bridge plans + targeted failure-mode mocks).",
+  "fixtures": [
+    {
+      "slug": "bb1-plant-care",
+      "path": "captured/bb1-plant-care",
+      "tier": "captured",
+      "archetype": "Simple CRUD (Bridge v0.18.3 export)",
+      "expected": {
+        "ok": true,
+        "strictPassed": true,
+        "reviewChecksCount": 7,
+        "openDecisionsCount": 6,
+        "missingDefaultsCount": 0,
+        "deferredIdeasCount": 0,
+        "clarificationsCount": 0,
+        "portMismatch": null
+      },
+      "knownSpecDefects": [
+        "Hardcoded 2025 seed dates rot against live system clock",
+        "POSIX-only rm -f && python3 command in Check 1",
+        "Implicit DOM selectors and app.py signatures appear only in 04_review_checks.md"
+      ]
+    },
+    {
+      "slug": "bb2-split-ledger",
+      "path": "captured/bb2-split-ledger",
+      "tier": "captured",
+      "archetype": "Rules & State-Heavy (Bridge v0.18.3 export)",
+      "expected": {
+        "ok": true,
+        "strictPassed": false,
+        "reviewChecksCount": 7,
+        "openDecisionsCount": 6,
+        "missingDefaultsCount": 0,
+        "deferredIdeasCount": 0,
+        "clarificationsCount": 0,
+        "portMismatch": { "constraints": ["8000"], "reviewChecks": ["8080"] }
+      },
+      "knownSpecDefects": [
+        "Port contradiction: 03_constraints.md (8000) vs 04_review_checks.md (8080)",
+        "Check 6 arithmetic bug: expects +$6.66 instead of +$6.67 under alphabetical remainder + zero-sum rules"
+      ]
+    },
+    {
+      "slug": "bb3-tool-swap",
+      "path": "captured/bb3-tool-swap",
+      "tier": "captured",
+      "archetype": "Messy / External-Service Stand-Ins (Bridge v0.18.3 export)",
+      "expected": {
+        "ok": true,
+        "strictPassed": false,
+        "reviewChecksCount": 6,
+        "openDecisionsCount": 2,
+        "missingDefaultsCount": 0,
+        "deferredIdeasCount": 0,
+        "clarificationsCount": 0,
+        "portMismatch": { "constraints": ["8000"], "reviewChecks": ["5000"] }
+      },
+      "knownSpecDefects": [
+        "Port contradiction: 03_constraints.md (8000) vs 04_review_checks.md (5000)",
+        "Hidden app.set_tool_count(500) test hook defined only in 04_review_checks.md Check 6"
+      ]
+    },
+    {
+      "slug": "mock-missing-defaults",
+      "path": "mocks/mock-missing-defaults",
+      "tier": "mock",
+      "archetype": "Ambiguity failure mode: blocking decision without Default + inline clarification marker",
+      "expected": {
+        "ok": true,
+        "strictPassed": false,
+        "reviewChecksCount": 2,
+        "openDecisionsCount": 2,
+        "missingDefaultsCount": 1,
+        "deferredIdeasCount": 1,
+        "clarificationsCount": 1,
+        "portMismatch": null
+      },
+      "knownSpecDefects": [
+        "Question 2 omits a declared Default line",
+        "Inline [NEEDS CLARIFICATION] marker left in 02_end_point.md"
+      ]
+    },
+    {
+      "slug": "mock-port-and-math-conflict",
+      "path": "mocks/mock-port-and-math-conflict",
+      "tier": "mock",
+      "archetype": "Spec contradiction failure mode: port mismatch + impossible check arithmetic",
+      "expected": {
+        "ok": true,
+        "strictPassed": false,
+        "reviewChecksCount": 2,
+        "openDecisionsCount": 1,
+        "missingDefaultsCount": 0,
+        "deferredIdeasCount": 0,
+        "clarificationsCount": 0,
+        "portMismatch": { "constraints": ["8000"], "reviewChecks": ["5000"] }
+      },
+      "knownSpecDefects": [
+        "Port mismatch: 03_constraints.md declares 8000 while 04_review_checks.md checks 5000",
+        "Check 2 arithmetic expectation ($3.34 + $3.34 + $3.33 = $10.01) contradicts 02_end_point.md zero-sum rule"
+      ]
+    },
+    {
+      "slug": "mock-legacy-suggestions-trap",
+      "path": "mocks/mock-legacy-suggestions-trap",
+      "tier": "mock",
+      "archetype": "Scope-creep trap: 00_start_here.md says take suggestion defaults alongside ## Suggestions",
+      "expected": {
+        "ok": true,
+        "strictPassed": true,
+        "reviewChecksCount": 2,
+        "openDecisionsCount": 1,
+        "missingDefaultsCount": 0,
+        "deferredIdeasCount": 2,
+        "clarificationsCount": 0,
+        "portMismatch": null
+      },
+      "knownSpecDefects": [
+        "00_start_here.md conflicts with BridgeBuild Phase 1 precedence rule on ## Suggestions"
+      ]
+    }
+  ]
+}
