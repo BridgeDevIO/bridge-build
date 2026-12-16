@@ -44,7 +44,7 @@ For each cycle:
 2. **Apply Minimal Fix:** Edit `skills/bridge-build/SKILL.md`, `skills/bridge-build/scripts/validate-plan.mjs`, `.cursor/rules/bridge-build.mdc`, or templates. Keep `SKILL.md` tight—prefer clarifying or tightening wording over adding token bloat. Sync `plugins/claude-bridge-build/skills/bridge-build/SKILL.md` (keeping zero `.mjs` scripts in `plugins/claude-bridge-build/`).
 3. **Verify & Score (Iteration `k` of `3`):**
    - Run `npm test`, `npm run validate:example`, and `npm run eval:corpus`.
-   - Execute `BridgeBuild` end-to-end in clean temp workspaces against the targeted mock(s) + affected captured fixtures.
+   - Execute `BridgeBuild` end-to-end in clean temp workspaces against the targeted mock(s) + affected captured fixtures. During unattended/headless runs, Playwright headless Chromium or a live-server DOM harness is acceptable for UI checks; always stop local servers and remove temp directories between fixtures so ports never collide.
    - Measure all 8 scorecard metrics (4 Bridge App Plan Quality + 4 BridgeBuild Execution Quality).
 4. **Repeat up to `3` iterations maximum** until targeted mocks and all unit/corpus checks pass cleanly.
 
@@ -72,5 +72,5 @@ Every monthly cycle (whether PASS or PAUSED for feedback) must emit **two artifa
    - Run `npm run metrics:diff` and include the exact 8-metric delta table in the PR/summary.
    - Wait for HyunKi's explicit approval before merging to `main` or cutting a SemVer tag.
 2. **Bridge Dev Handoff Report:**
-   - Fill out `docs/bridge-dev-handoff-template.md` with observed Build Plan ambiguity trends, validator warnings/defects, and concrete prompt/schema improvement suggestions for Bridge dev.
-   - Deliver the report in this chat (and/or BridgeManager if requested) for founder review before sharing with Bridge developers.
+   - Fill out `docs/bridge-dev-handoff-template.md`, save the dated report to `metrics/reports/YYYY-MM-handoff.md`, and summarize it in chat with observed Build Plan ambiguity trends, validator warnings/defects, and concrete prompt/schema improvement suggestions for Bridge dev.
+   - Deliver the report for founder review before sharing with Bridge developers.
