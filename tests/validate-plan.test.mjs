@@ -411,4 +411,6 @@ test('Tier 2 regression corpus (captured M1-A plans + targeted mocks) matches ma
   assert.ok(html.includes('Scorecard Trend Chart'));
   assert.ok(html.includes('Plan Token Budget Chart'));
   assert.ok(html.includes('Quality Breakdown Chart'));
+  assert.ok(html.includes('id="copy-findings-btn"'));
+  assert.ok(html.includes('id="findings-clipboard-data"'));
 });
