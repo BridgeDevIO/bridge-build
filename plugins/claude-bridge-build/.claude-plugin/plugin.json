@@ -1,7 +1,7 @@
 {
   "name": "bridge-build",
   "displayName": "BridgeBuild",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Execute portable markdown Build Plans or synthesize one from any project summary document (PRD, RFC, brief, README) to build a verified local alpha without scope drift.",
   "author": {
     "name": "HyunKi Lee",

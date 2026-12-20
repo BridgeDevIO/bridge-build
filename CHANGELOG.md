@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-20
+
+### Added
+- **Venture Terminology & Expanded Deliverable Support (BAS-318, PR #43):** Aligned `SKILL.md` and `.cursor/rules/bridge-build.mdc` with Bridge's **Venture** (formerly Build Plan) terminology and added first-class guidance for **TypeScript/Node + Vite** alphas (including Node 26 native `.ts` / `stripTypeScriptTypes` zero-build mode) and **non-app workflow Ventures** (agent skills, scripts, and existing-repo patches with non-destructive `--dry-run` defaults).
+- **Expanded Validator Guardrails (`validate-plan.mjs`):**
+  - Checks localhost port parity across all three files (`02_end_point.md`, `03_constraints.md`, and `04_review_checks.md`).
+  - Warns when TypeScript/Vite/React plans omit required toolchain/peer packages (`typescript`, `vite`, `react`, `react-dom`) from `## Packages` without documenting native zero-build mode.
+  - Ignores benign HTML `<br>` tags when scanning for unfilled template placeholders.
+- **Windows PowerShell UTF-8 BOM Hazard Rule:** Documented avoiding PowerShell 5.1 `Set-Content -Encoding UTF8` BOM corruption on JSON and TypeScript files.
+
 ## [0.3.0] - 2026-12-16
 
 ### Added

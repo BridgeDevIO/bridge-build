@@ -1,8 +1,8 @@
 # BridgeBuild
 
-A portable, cross-tool skill and plugin for AI coding agents (**Claude Code**, **Antigravity**, **Codex**, and **Cursor**) that turns a markdown **Build Plan** — **or any arbitrary project summary document** (`PRD.md`, `SPEC.md`, `PROJECT_SUMMARY.md`, `README.md`, or rough notes) — into a verified local alpha without context rot or scope drift.
+A portable, cross-tool skill and plugin for AI coding agents (**Claude Code**, **Antigravity**, **Codex**, and **Cursor**) that turns a markdown **Venture / Build Plan** — **or any arbitrary project summary document** (`PRD.md`, `SPEC.md`, `PROJECT_SUMMARY.md`, `README.md`, or rough notes) — into a verified local alpha (Python, Rust, or TypeScript/Node + Vite) or non-app workflow deliverable without context rot or scope drift.
 
-Build Plans are short, structured markdown spec sets (~3,000–4,500 tokens total) you can synthesize automatically from any project summary via BridgeBuild's **Phase 0.5 Summary Intake**, write by hand using [`templates/`](templates/), or generate from mobile notes with [Bridge](https://bridgedev.io).
+Ventures (formerly Build Plans) are short, structured markdown spec sets (~3,000–4,500 tokens total) you can synthesize automatically from any project summary via BridgeBuild's **Phase 0.5 Summary Intake**, write by hand using [`templates/`](templates/), or generate from mobile notes with [Bridge](https://bridgedev.io).
 
 ---
 
