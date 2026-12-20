@@ -245,12 +245,14 @@ function extractLocalPorts(markdown) {
   return [...ports].sort();
 }
 
+const BENIGN_HTML_TAG_RE = /^<(?:br|hr)\s*\/?>$/i;
+
 function findUnfilledPlaceholders(markdown) {
   // Strip fenced code blocks and inline code spans before scanning for template placeholders.
   const withoutFences = markdown.replace(/```[\s\S]*?```/g, '');
   const withoutComments = withoutFences.replace(/<!--[\s\S]*?-->/g, '');
   const withoutInlineCode = withoutComments.replace(/`[^`\n]+`/g, '');
-  const matches = withoutInlineCode.match(PLACEHOLDER_RE) ?? [];
+  const matches = (withoutInlineCode.match(PLACEHOLDER_RE) ?? []).filter((m) => !BENIGN_HTML_TAG_RE.test(m));
   return [...new Set(matches)];
 }
 

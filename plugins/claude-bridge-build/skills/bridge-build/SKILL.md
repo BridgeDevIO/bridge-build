@@ -1,11 +1,11 @@
 ---
 name: bridge-build
-description: Execute a portable markdown Build Plan (AGENTS.md + 00_start_here.md..06_research.md, or legacy 00_index.md..07_scope.md) OR any arbitrary project summary document (PRD, RFC, brief, README, or notes) to synthesize a tight Build Plan and build/verify an alpha product end-to-end without scope drift. Use when a workspace contains a Bridge Build Plan or project summary doc, or when the user asks to validate, scaffold, or build an alpha from a spec.
+description: Execute a portable markdown Venture / Build Plan (AGENTS.md + 00_start_here.md..06_research.md, or legacy 00_index.md..07_scope.md) OR any arbitrary project summary document (PRD, RFC, brief, README, or notes) to synthesize a tight Venture and build/verify an alpha product or non-app workflow end-to-end without scope drift. Use when a workspace contains a Bridge Venture, Build Plan, or project summary doc, or when the user asks to validate, scaffold, or build an alpha from a spec.
 ---
 
-# BridgeBuild — Build Plan Execution Skill
+# BridgeBuild — Venture & Build Plan Execution Skill
 
-Use this workflow whenever a project contains a **Build Plan** — OR any **project summary document** (PRD, RFC, pitch, README, or notes folder) — to drive an alpha build from first question to verified handoff without context rot or scope drift.
+Use this workflow whenever a project contains a **Venture** (formerly **Build Plan**) — OR any **project summary document** (PRD, RFC, pitch, README, or notes folder) — to drive a local alpha (Python, Rust, or TypeScript/Node + Vite) or non-app workflow deliverable (agent skill, script, or existing-repo patch) from first question to verified handoff without context rot or scope drift.
 
 ---
 
@@ -105,7 +105,8 @@ Execute tasks in order from `TASKS.md` (or `05_tasks.md` for legacy plans):
 2. **Use declared stand-ins and sample data (`02_end_point.md`):**
    - Whenever the plan specifies a stand-in (mock API, seeded local file, deterministic stub) for a paid service or hardware input, implement that exact stand-in and load the plan's sample data so every screen works out of the box locally.
 3. **Verify every task before marking it done:**
-   - Run commands inside the plan's declared runtime/venv (e.g., `.venv`) and adapt POSIX-only shell syntax (`rm -f`, `python3`) cleanly on Windows/PowerShell without altering check semantics (log the OS adaptation in `TASKS.md`).
+   - Run commands inside the plan's declared runtime (`./.venv` for Python, `cargo` for Rust, `npm` / `npx tsc --noEmit` for TypeScript + Vite) and adapt POSIX-only shell syntax (`rm -f`, `python3`) cleanly on Windows/PowerShell without altering check semantics (log the OS adaptation in `TASKS.md`).
+   - For non-app `workflow` Ventures (agent skills, scripts, or existing-repo patches), default to non-destructive `--dry-run` behavior, never mutate git tags or push to remotes, and verify against declared passing/failing fixtures.
    - Run the task's check, fix errors immediately, and update `TASKS.md` (`[x]` + optional one-line deviation note).
    - Exercise every button, form, route, and state transition you implement — do not leave stubbed handlers or dead buttons.
 4. **Stay within scope:**
