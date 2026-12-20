@@ -506,3 +506,158 @@ test('validator detects non-plan directories as summary mode and recommends ./.b
     fs.rmSync(emptyDir, { recursive: true, force: true });
   }
 });
+
+test('validator catches localhost port mismatch across 02_end_point.md, 03_constraints.md, and 04_review_checks.md', () => {
+  const endPointMismatchDir = createV014Fixture({
+    '02_end_point.md': '# End point\n\n## Interface / API Contract\n\nServed at http://localhost:5173/api/cards.\n',
+    '03_constraints.md': '# Constraints\n\nServes on http://localhost:8000.\n',
+    '04_review_checks.md': '# Review checks\n\n1. Open http://localhost:8000 and verify cards load.\n',
+  });
+  const endPointVsChecksDir = createV014Fixture({
+    '02_end_point.md': '# End point\n\nServed at http://localhost:5173.\n',
+    '03_constraints.md': '# Constraints\n\nLocal web app.\n',
+    '04_review_checks.md': '# Review checks\n\n1. Open http://localhost:8000.\n',
+  });
+  const dualPortAllowedDir = createV014Fixture({
+    '02_end_point.md': '# End point\n\nBrowser UI served at http://localhost:5173.\n',
+    '03_constraints.md': '# Constraints\n\nAPI on http://localhost:8000 and dev UI on http://localhost:5173.\n',
+    '04_review_checks.md': '# Review checks\n\n1. Curl http://localhost:8000/health.\n',
+  });
+
+  try {
+    const res = validatePlan(endPointMismatchDir);
+    assert.equal(res.ok, true);
+    assert.deepEqual(res.portMismatch, {
+      endPoint: ['5173'],
+      constraints: ['8000'],
+      reviewChecks: ['8000'],
+    });
+    assert.ok(res.warnings.some((w) => /Port mismatch:.*02_end_point\.md.*5173.*03_constraints\.md.*8000/i.test(w)));
+
+    const cliJson = JSON.parse(
+      execFileSync(process.execPath, [SKILL_VALIDATOR_PATH, endPointMismatchDir, '--json'], { encoding: 'utf8' })
+    );
+    assert.equal(cliJson.strictPassed, false);
+    assert.throws(
+      () => execFileSync(process.execPath, [SKILL_VALIDATOR_PATH, endPointMismatchDir, '--strict'], { encoding: 'utf8' }),
+      (err) => err.status === 1
+    );
+
+    const epChecks = validatePlan(endPointVsChecksDir);
+    assert.deepEqual(epChecks.portMismatch, { endPoint: ['5173'], reviewChecks: ['8000'] });
+    assert.ok(epChecks.warnings.some((w) => /Port mismatch:.*02_end_point\.md.*5173.*04_review_checks\.md.*8000/i.test(w)));
+
+    const dual = validatePlan(dualPortAllowedDir);
+    assert.equal(dual.portMismatch, null);
+    assert.equal(dual.warnings.length, 0);
+  } finally {
+    fs.rmSync(endPointMismatchDir, { recursive: true, force: true });
+    fs.rmSync(endPointVsChecksDir, { recursive: true, force: true });
+    fs.rmSync(dualPortAllowedDir, { recursive: true, force: true });
+  }
+});
+
+test('validator catches TypeScript/Vite/React prose vs ## Packages omissions and allows pinned or native .ts mode', () => {
+  const unpinnedTsViteDir = createV014Fixture({
+    '03_constraints.md': [
+      '# Constraints',
+      '',
+      'Write the alpha in TypeScript on Node.js 20+ (with Vite for browser UIs) serving on http://localhost:8000.',
+      'Verify types with `npx tsc --noEmit`. Do not add unlisted packages.',
+      '',
+      '## Packages',
+      '',
+      '- `zod@3.24.2` — schema validation',
+    ].join('\n'),
+  });
+
+  const missingReactPeerDir = createV014Fixture({
+    '03_constraints.md': [
+      '# Constraints',
+      '',
+      'Build the UI with React and Vite in TypeScript on http://localhost:8000.',
+      '',
+      '## Packages',
+      '',
+      '- `typescript@5.8.2`',
+      '- `vite@6.2.0`',
+      '- `react@19.0.0`',
+    ].join('\n'),
+  });
+
+  const properlyPinnedDir = createV014Fixture({
+    '03_constraints.md': [
+      '# Constraints',
+      '',
+      'Build the UI with React and Vite in TypeScript on http://localhost:8000; verify with `npx tsc --noEmit`.',
+      '',
+      '## Packages',
+      '',
+      '- `typescript@5.8.2`',
+      '- `vite@6.2.0`',
+      '- `react@19.0.0`',
+      '- `react-dom@19.0.0`',
+    ].join('\n'),
+  });
+
+  const nativeTsZeroBuildDir = createV014Fixture({
+    '03_constraints.md': [
+      '# Constraints',
+      '',
+      'Write the alpha in TypeScript on Node.js 26+ using native .ts (`stripTypeScriptTypes` / zero-build mode) on http://localhost:8000; omit tsc and Vite.',
+      '',
+      '## Packages',
+      '',
+      '- None — Node.js built-ins only.',
+    ].join('\n'),
+  });
+
+  const outOfScopeMentionDir = createV014Fixture({
+    '03_constraints.md': [
+      '# Constraints',
+      '',
+      'Plain JavaScript on Node.js 20+ (no React, without Vite) serving on http://localhost:8000.',
+      '',
+      '## Packages',
+      '',
+      '- None',
+      '',
+      '## Out of scope',
+      '',
+      '- Migrating to TypeScript, React, or Vite.',
+    ].join('\n'),
+  });
+
+  try {
+    const unpinned = validatePlan(unpinnedTsViteDir);
+    assert.equal(unpinned.ok, true);
+    assert.deepEqual(unpinned.toolchainMismatch, { missingPackages: ['typescript', 'vite'] });
+    assert.ok(unpinned.warnings.some((w) => /Toolchain\/package mismatch:.*typescript, vite/i.test(w)));
+    assert.throws(
+      () => execFileSync(process.execPath, [SKILL_VALIDATOR_PATH, unpinnedTsViteDir, '--strict'], { encoding: 'utf8' }),
+      (err) => err.status === 1
+    );
+
+    const missingPeer = validatePlan(missingReactPeerDir);
+    assert.deepEqual(missingPeer.toolchainMismatch, { missingPackages: ['react-dom'] });
+    assert.ok(missingPeer.warnings.some((w) => /Toolchain\/package mismatch:.*react-dom/i.test(w)));
+
+    const pinned = validatePlan(properlyPinnedDir);
+    assert.equal(pinned.toolchainMismatch, null);
+    assert.equal(pinned.warnings.length, 0);
+
+    const nativeTs = validatePlan(nativeTsZeroBuildDir);
+    assert.equal(nativeTs.toolchainMismatch, null);
+    assert.equal(nativeTs.warnings.length, 0);
+
+    const outOfScope = validatePlan(outOfScopeMentionDir);
+    assert.equal(outOfScope.toolchainMismatch, null);
+    assert.equal(outOfScope.warnings.length, 0);
+  } finally {
+    fs.rmSync(unpinnedTsViteDir, { recursive: true, force: true });
+    fs.rmSync(missingReactPeerDir, { recursive: true, force: true });
+    fs.rmSync(properlyPinnedDir, { recursive: true, force: true });
+    fs.rmSync(nativeTsZeroBuildDir, { recursive: true, force: true });
+    fs.rmSync(outOfScopeMentionDir, { recursive: true, force: true });
+  }
+});

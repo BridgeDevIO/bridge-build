@@ -1,11 +1,11 @@
 ---
 name: bridge-build
-description: Execute a portable markdown Build Plan (AGENTS.md + 00_start_here.md..06_research.md, or legacy 00_index.md..07_scope.md) OR any arbitrary project summary document (PRD, RFC, brief, README, or notes) to synthesize a tight Build Plan and build/verify an alpha product end-to-end without scope drift. Use when a workspace contains a Bridge Build Plan or project summary doc, or when the user asks to validate, scaffold, or build an alpha from a spec.
+description: Execute a portable markdown Venture / Build Plan (AGENTS.md + 00_start_here.md..06_research.md, or legacy 00_index.md..07_scope.md) OR any arbitrary project summary document (PRD, RFC, brief, README, or notes) to synthesize a tight Venture and build/verify an alpha product or non-app workflow end-to-end without scope drift. Use when a workspace contains a Bridge Venture, Build Plan, or project summary doc, or when the user asks to validate, scaffold, or build an alpha from a spec.
 ---
 
-# BridgeBuild — Build Plan Execution Skill
+# BridgeBuild — Venture & Build Plan Execution Skill
 
-Use this workflow whenever a project contains a **Build Plan** — OR any **project summary document** (PRD, RFC, pitch, README, or notes folder) — to drive an alpha build from first question to verified handoff without context rot or scope drift.
+Use this workflow whenever a project contains a **Venture** (formerly **Build Plan**) — OR any **project summary document** (PRD, RFC, pitch, README, or notes folder) — to drive a local alpha (Python, Rust, or TypeScript/Node + Vite) or non-app workflow deliverable (agent skill, script, or existing-repo patch) from first question to verified handoff without context rot or scope drift.
 
 ---
 
@@ -43,7 +43,7 @@ Detect which format is present in the project directory (or the file/path the us
 2. Read **all** plan or summary files completely before creating source files or installing packages. Never skim or skip `03_constraints.md` or `04_review_checks.md`.
 3. If `format` is `summary` (no `00_start_here.md` / `00_index.md`), run **Phase 0.5** before Phase 1.
 4. For Build Plans (`v0.14+` / `legacy`), check for:
-   - Missing required files or validator warnings (missing defaults, localhost port mismatches between `03_constraints.md` and `04_review_checks.md`).
+   - Missing required files or validator warnings (missing defaults, localhost port mismatches across `02_end_point.md`, `03_constraints.md`, and `04_review_checks.md`, or TypeScript/Vite/React toolchain packages omitted from `## Packages`).
    - Blocking questions in `05_open_questions.md` (numbered items or `### Question N` headings) and inline `[NEEDS CLARIFICATION: ...]` markers.
    - Exact pinned versions and out-of-scope rules in `03_constraints.md`, plus any DOM selectors, routes, or function signatures referenced only in `04_review_checks.md`.
 
@@ -60,7 +60,7 @@ When starting from an arbitrary project summary document (instead of an existing
    - **Preserve explicit decisions verbatim:** Never override a language, framework, port, API route, schema, or business rule explicitly decided in the user's summary.
    - **Distill to one core alpha feature:** Move nice-to-haves, v2 wishlists, accounts/auth/billing fluff, and ungrounded extras into `05_open_questions.md` under `## Post-Alpha Ideas (Deferred)` and `03_constraints.md` under Out of Scope.
    - **Surface real ambiguity once:** Put every unresolved product/stack/rule question (including `TBD`/`TODO`/`or similar` signals from Phase 0) into `05_open_questions.md` under `## Open Decisions`, each with an explicit **Default** and **What changes** line. Avoid asking redundant questions for decisions already settled in the summary.
-   - **Make contracts and checks concrete:** In `02_end_point.md`, include worked examples with verified arithmetic, `## Interface / API Contract`, `## Screen elements & test selectors` (for browser apps), deterministic local stand-ins for any external/paid APIs, and relative-date or clock-stand-in seed data. In `04_review_checks.md`, write numbered runnable checks targeting the exact same localhost port declared in `03_constraints.md` (default `http://localhost:8000` unless the summary specifies another port) and only routes/selectors declared in `02_end_point.md`.
+   - **Make contracts and checks concrete:** In `02_end_point.md`, include worked examples with verified arithmetic, `## Interface / API Contract`, `## Screen elements & test selectors` (for browser apps), deterministic local stand-ins for any external/paid APIs, and relative-date or clock-stand-in seed data. Keep the localhost port identical across `02_end_point.md`, `03_constraints.md`, and `04_review_checks.md` (default `http://localhost:8000` unless the summary specifies another port), and reference only routes/selectors declared in `02_end_point.md`. For TypeScript/Vite/React plans in `03_constraints.md`, either pin the required toolchain/peer packages (`typescript`, `vite`, `react`, `react-dom`) in `## Packages` / `## Exact Packages` or explicitly document Node 26 native `.ts` (`stripTypeScriptTypes`) / zero-build mode when `tsc`/`vite` are omitted.
 3. **Self-validate strictly before Phase 1:**
    - Run `node <skill-dir>/scripts/validate-plan.mjs <synthesized-plan-dir> --strict` (or verify the full checklist manually in markdown-only installs) and fix any errors, port mismatches, missing defaults, or unfilled placeholders until strict validation passes (`0` errors, `0` warnings; target ~3,000–4,500 tokens, never > 8,000).
    - Proceed directly into **Phase 1** (briefly noting the synthesized plan path so the user can review it alongside the single bounded batch of Open Decisions).
@@ -105,7 +105,9 @@ Execute tasks in order from `TASKS.md` (or `05_tasks.md` for legacy plans):
 2. **Use declared stand-ins and sample data (`02_end_point.md`):**
    - Whenever the plan specifies a stand-in (mock API, seeded local file, deterministic stub) for a paid service or hardware input, implement that exact stand-in and load the plan's sample data so every screen works out of the box locally.
 3. **Verify every task before marking it done:**
-   - Run commands inside the plan's declared runtime/venv (e.g., `.venv`) and adapt POSIX-only shell syntax (`rm -f`, `python3`) cleanly on Windows/PowerShell without altering check semantics (log the OS adaptation in `TASKS.md`).
+   - Run commands inside the plan's declared runtime (`./.venv` for Python, `cargo` for Rust, `npm` / `npx tsc --noEmit` for TypeScript + Vite when `typescript`/`vite` are pinned in `## Packages`; if `03_constraints.md` omits `typescript`/`vite` while forbidding unlisted packages, follow its documented Node 26 native `.ts` / `stripTypeScriptTypes` / zero-build mode or record a one-line toolchain deviation in `TASKS.md`).
+   - **Windows/PowerShell adaptation:** Adapt POSIX-only shell syntax (`rm -f`, `python3`) cleanly on Windows/PowerShell without altering check semantics (log the OS adaptation in `TASKS.md`). **UTF-8 BOM hazard:** PowerShell 5.1 `Set-Content -Encoding UTF8` writes a UTF-8 BOM that breaks `JSON.parse`, `node`, and `ts-node` on `package.json`, JSON seed/state files, and `.ts` files — always write UTF-8 without BOM (e.g., `[System.IO.File]::WriteAllText($path, $text, [System.Text.UTF8Encoding]::new($false))` or Node/Python).
+   - For non-app `workflow` Ventures (agent skills, scripts, or existing-repo patches), default to non-destructive `--dry-run` behavior, never mutate git tags or push to remotes, and verify against declared passing/failing fixtures.
    - Run the task's check, fix errors immediately, and update `TASKS.md` (`[x]` + optional one-line deviation note).
    - Exercise every button, form, route, and state transition you implement — do not leave stubbed handlers or dead buttons.
 4. **Stay within scope:**

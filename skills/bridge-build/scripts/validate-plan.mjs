@@ -245,12 +245,117 @@ function extractLocalPorts(markdown) {
   return [...ports].sort();
 }
 
+function stripOutOfScopeText(markdown) {
+  const lines = markdown.split(/\r?\n/);
+  const kept = [];
+  let inOutOfScopeSection = false;
+  let sectionLevel = 0;
+  let inOutOfScopeBullet = false;
+  let bulletIndent = 0;
+
+  for (const line of lines) {
+    const headingMatch = line.match(/^(#{1,6})\s+(.+?)\s*$/);
+    if (headingMatch) {
+      const level = headingMatch[1].length;
+      const title = headingMatch[2].trim();
+      inOutOfScopeBullet = false;
+      if (/^out of scope\b/i.test(title)) {
+        inOutOfScopeSection = true;
+        sectionLevel = level;
+        continue;
+      }
+      if (inOutOfScopeSection && level <= sectionLevel) {
+        inOutOfScopeSection = false;
+      }
+    }
+    if (inOutOfScopeSection) continue;
+
+    const outOfScopeBulletMatch = line.match(/^(\s*)[-*]\s+\*{0,2}out of scope\b/i);
+    if (outOfScopeBulletMatch) {
+      inOutOfScopeBullet = true;
+      bulletIndent = outOfScopeBulletMatch[1].length;
+      continue;
+    }
+    if (inOutOfScopeBullet) {
+      if (line.trim() === '') continue;
+      const indent = line.match(/^(\s*)/)[1].length;
+      if (indent > bulletIndent) continue;
+      inOutOfScopeBullet = false;
+    }
+
+    kept.push(line);
+  }
+  return kept.join('\n');
+}
+
+function hasPinnedPackage(packagesSection, pkgName) {
+  if (!packagesSection.trim()) return false;
+  const escaped = pkgName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pkgRe = new RegExp(`(?<![a-z0-9_-])${escaped}(?![a-z0-9_-])`, 'i');
+  const negatedRe = new RegExp(
+    `\\b(?:no|without|omit(?:ting|ted)?|avoid|not\\s+using|forbid(?:s|den)?)\\s+(?:\\w+\\s+){0,2}${escaped}(?![a-z0-9_-])`,
+    'i'
+  );
+  for (const line of stripFencedCode(packagesSection).split(/\r?\n/)) {
+    if (pkgRe.test(line) && !negatedRe.test(line)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function checkToolchainPackageConsistency(constraintsMd, reviewChecksMd = '') {
+  const cleanedConstraints = constraintsMd
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<e\.g\.,[^>\n]+>/gi, '');
+  const packagesSection = extractFirstSection(cleanedConstraints, [
+    /^exact packages$/i,
+    /^packages$/i,
+    /^dependencies$/i,
+  ]);
+  const prose = stripOutOfScopeText(cleanedConstraints)
+    .replace(packagesSection, '')
+    .replace(
+      /\b(?:no|without|avoid|not\s+using|zero|skip(?:ping)?|omit(?:ting|ted)?)\s+(?:typescript|npx\s+tsc|tsc|vite|react(?:-dom)?|build\s+step)\b/gi,
+      ''
+    );
+  const checksClean = reviewChecksMd
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\b(?:no|without|skip(?:ping)?|omit(?:ting|ted)?)\s+(?:npx\s+)?tsc\b/gi, '');
+
+  const hasNativeTsMode =
+    /\b(?:stripTypeScriptTypes|experimental-strip-types|native\s+\.?ts\b|node\s+(?:22|23|24|25|26)\+?\s+native|zero-?build(?:\s+mode|\s+step)?)\b/i.test(
+      cleanedConstraints
+    );
+
+  const mentionsTsc = /\b(?:npx\s+)?tsc\b/i.test(prose) || /\b(?:npx\s+)?tsc\b/i.test(checksClean);
+  const mentionsTs = /\btypescript\b/i.test(prose);
+  const mentionsVite = /\bvite\b/i.test(prose);
+  const mentionsReact = /\breact\b/i.test(prose) || hasPinnedPackage(packagesSection, 'react');
+
+  const missingPackages = [];
+  if ((mentionsTsc || (mentionsTs && !hasNativeTsMode)) && !hasPinnedPackage(packagesSection, 'typescript')) {
+    missingPackages.push('typescript');
+  }
+  if (mentionsVite && !hasNativeTsMode && !hasPinnedPackage(packagesSection, 'vite')) {
+    missingPackages.push('vite');
+  }
+  if (mentionsReact) {
+    if (!hasPinnedPackage(packagesSection, 'react')) missingPackages.push('react');
+    if (!hasPinnedPackage(packagesSection, 'react-dom')) missingPackages.push('react-dom');
+  }
+
+  return missingPackages.length > 0 ? { missingPackages } : null;
+}
+
+const BENIGN_HTML_TAG_RE = /^<(?:br|hr)\s*\/?>$/i;
+
 function findUnfilledPlaceholders(markdown) {
   // Strip fenced code blocks and inline code spans before scanning for template placeholders.
   const withoutFences = markdown.replace(/```[\s\S]*?```/g, '');
   const withoutComments = withoutFences.replace(/<!--[\s\S]*?-->/g, '');
   const withoutInlineCode = withoutComments.replace(/`[^`\n]+`/g, '');
-  const matches = withoutInlineCode.match(PLACEHOLDER_RE) ?? [];
+  const matches = (withoutInlineCode.match(PLACEHOLDER_RE) ?? []).filter((m) => !BENIGN_HTML_TAG_RE.test(m));
   return [...new Set(matches)];
 }
 
@@ -406,6 +511,7 @@ function validateSummaryInput(resolvedTarget, isFile) {
     deferredIdeasCount: 0,
     suggestionsCount: 0,
     portMismatch: null,
+    toolchainMismatch: null,
     missingEssentials,
     ambiguitySignals,
     clarifications,
@@ -438,6 +544,7 @@ export function validatePlan(planPath) {
       deferredIdeasCount: 0,
       suggestionsCount: 0,
       portMismatch: null,
+      toolchainMismatch: null,
       missingEssentials: [],
       ambiguitySignals: [],
       clarifications: [],
@@ -469,6 +576,7 @@ export function validatePlan(planPath) {
       deferredIdeasCount: 0,
       suggestionsCount: 0,
       portMismatch: null,
+      toolchainMismatch: null,
       missingEssentials: [],
       ambiguitySignals: [],
       clarifications: [],
@@ -567,19 +675,57 @@ export function validatePlan(planPath) {
     }
   }
 
-  // Cross-file localhost port sanity check (03_constraints.md vs 04_review_checks.md)
+  // Cross-file localhost port sanity check (02_end_point.md, 03_constraints.md, 04_review_checks.md)
   let portMismatch = null;
-  if (format === 'v0.14+' && contents.has('03_constraints.md') && contents.has('04_review_checks.md')) {
-    const constraintsPorts = extractLocalPorts(contents.get('03_constraints.md'));
-    const checksPorts = extractLocalPorts(contents.get('04_review_checks.md'));
-    if (
-      constraintsPorts.length > 0 &&
-      checksPorts.length > 0 &&
-      constraintsPorts.every((p) => !checksPorts.includes(p))
-    ) {
-      portMismatch = { constraints: constraintsPorts, reviewChecks: checksPorts };
+  if (format === 'v0.14+') {
+    const endPointPorts = contents.has('02_end_point.md')
+      ? extractLocalPorts(contents.get('02_end_point.md'))
+      : [];
+    const constraintsPorts = contents.has('03_constraints.md')
+      ? extractLocalPorts(contents.get('03_constraints.md'))
+      : [];
+    const checksPorts = contents.has('04_review_checks.md')
+      ? extractLocalPorts(contents.get('04_review_checks.md'))
+      : [];
+
+    const hasDisjointPorts = (a, b) => a.length > 0 && b.length > 0 && a.every((p) => !b.includes(p));
+    const constraintsVsChecks = hasDisjointPorts(constraintsPorts, checksPorts);
+    const endPointVsConstraints = hasDisjointPorts(endPointPorts, constraintsPorts);
+    const endPointVsChecks =
+      constraintsPorts.length === 0
+        ? hasDisjointPorts(endPointPorts, checksPorts)
+        : hasDisjointPorts(endPointPorts, checksPorts) && (endPointVsConstraints || constraintsVsChecks);
+
+    if (constraintsVsChecks || endPointVsConstraints || endPointVsChecks) {
+      portMismatch = {};
+      if (endPointPorts.length > 0 && (endPointVsConstraints || endPointVsChecks)) {
+        portMismatch.endPoint = endPointPorts;
+      }
+      if (constraintsPorts.length > 0 && (constraintsVsChecks || endPointVsConstraints)) {
+        portMismatch.constraints = constraintsPorts;
+      }
+      if (checksPorts.length > 0 && (constraintsVsChecks || endPointVsChecks)) {
+        portMismatch.reviewChecks = checksPorts;
+      }
+
+      const parts = [];
+      if (portMismatch.endPoint) parts.push(`02_end_point.md references localhost:${portMismatch.endPoint.join('/')}`);
+      if (portMismatch.constraints) parts.push(`03_constraints.md specifies localhost:${portMismatch.constraints.join('/')}`);
+      if (portMismatch.reviewChecks) parts.push(`04_review_checks.md tests localhost:${portMismatch.reviewChecks.join('/')}`);
+      warnings.push(`Port mismatch: ${parts.join(' while ')}.`);
+    }
+  }
+
+  // Toolchain/package consistency check (TypeScript/Vite/React prose vs ## Packages pinning)
+  let toolchainMismatch = null;
+  if (format === 'v0.14+' && contents.has('03_constraints.md')) {
+    toolchainMismatch = checkToolchainPackageConsistency(
+      contents.get('03_constraints.md'),
+      contents.get('04_review_checks.md') ?? ''
+    );
+    if (toolchainMismatch) {
       warnings.push(
-        `Port mismatch: 03_constraints.md specifies localhost:${constraintsPorts.join('/')} while 04_review_checks.md tests localhost:${checksPorts.join('/')}.`
+        `Toolchain/package mismatch: 03_constraints.md references TypeScript/Vite/React toolchain without pinning ${toolchainMismatch.missingPackages.join(', ')} in ## Packages (either pin the required packages or explicitly document Node native .ts / zero-build mode when tsc/vite are omitted).`
       );
     }
   }
@@ -628,6 +774,7 @@ export function validatePlan(planPath) {
     deferredIdeasCount,
     suggestionsCount: deferredIdeasCount,
     portMismatch,
+    toolchainMismatch,
     missingEssentials: [],
     ambiguitySignals: [],
     clarifications,
