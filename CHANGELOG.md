@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-20
+
+### Added
+- **Strict TypeScript & Check-Runner Guardrails (`SKILL.md`, `.cursor/rules/bridge-build.mdc`, `validate-plan.mjs`):**
+  - Added Phase 3 convention for strict TypeScript plans that omit `@types/react`, `@types/react-dom`, or `@types/node`: create minimal local ambient `.d.ts` declarations (e.g., `src/env.d.ts`) instead of installing unlisted packages, logged once under `ambient-ts-types`.
+  - Added Phase 3 fallback for unpinned `npx ts-node` commands in `04_review_checks.md` using Node 26 native TypeScript execution (`node --input-type=module -e ...`).
+  - Added Phase 3 guidance to set `noValidate` on `<form>` (and `type="text"` where needed) when checks test invalid date or numeric input strings so native browser validation tooltips do not block app validation.
+  - Added Phase 4 guidance clarifying fresh seed state vs. cumulative state across sequential click-through checks, and standardized `BUILD_REPORT.json` spec-contradiction reporting (`status: "PASS" | "FAIL"` plus optional `literalStatus` and `ruleVerified` fields).
+  - Added soft validator warnings + structured JSON fields (`missingTypePackages`, `unpinnedCheckRunners`) in `validate-plan.mjs` for omitted `@types/*` packages in strict TS plans and unpinned `ts-node` invocations in `04_review_checks.md`.
+
 ## [0.4.0] - 2026-12-20
 
 ### Added

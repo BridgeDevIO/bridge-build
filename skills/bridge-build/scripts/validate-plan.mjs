@@ -348,6 +348,47 @@ function checkToolchainPackageConsistency(constraintsMd, reviewChecksMd = '') {
   return missingPackages.length > 0 ? { missingPackages } : null;
 }
 
+function checkTypeDefinitionsAndRunners(constraintsMd, reviewChecksMd = '') {
+  const cleanedConstraints = constraintsMd
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<e\.g\.,[^>\n]+>/gi, '');
+  const packagesSection = extractFirstSection(cleanedConstraints, [
+    /^exact packages$/i,
+    /^packages$/i,
+    /^dependencies$/i,
+  ]);
+  const activeProse = stripOutOfScopeText(cleanedConstraints);
+  const checksClean = reviewChecksMd
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\b(?:no|without|avoid|omit(?:ting|ted)?)\s+(?:npx\s+)?ts-node\b/gi, '');
+
+  const missingTypePackages = [];
+  const pinsTypeScript = hasPinnedPackage(packagesSection, 'typescript');
+  const pinsReact = hasPinnedPackage(packagesSection, 'react');
+  const pinsReactDom = hasPinnedPackage(packagesSection, 'react-dom');
+
+  if (pinsTypeScript && pinsReact) {
+    if (!hasPinnedPackage(packagesSection, '@types/react')) {
+      missingTypePackages.push('@types/react');
+    }
+    if (pinsReactDom && !hasPinnedPackage(packagesSection, '@types/react-dom')) {
+      missingTypePackages.push('@types/react-dom');
+    }
+  }
+
+  const usesNodeBuiltins = /\bnode:(?:http|https|fs|path|crypto|url|stream|os|child_process)\b/i.test(activeProse);
+  if (pinsTypeScript && usesNodeBuiltins && !hasPinnedPackage(packagesSection, '@types/node')) {
+    missingTypePackages.push('@types/node');
+  }
+
+  const unpinnedCheckRunners = [];
+  if (/(?:^|[\s`"'(\[])(?:npx\s+)?ts-node(?![a-z0-9_-])/im.test(checksClean) && !hasPinnedPackage(packagesSection, 'ts-node')) {
+    unpinnedCheckRunners.push('ts-node');
+  }
+
+  return { missingTypePackages, unpinnedCheckRunners };
+}
+
 const BENIGN_HTML_TAG_RE = /^<(?:br|hr)\s*\/?>$/i;
 
 function findUnfilledPlaceholders(markdown) {
@@ -512,6 +553,8 @@ function validateSummaryInput(resolvedTarget, isFile) {
     suggestionsCount: 0,
     portMismatch: null,
     toolchainMismatch: null,
+    missingTypePackages: [],
+    unpinnedCheckRunners: [],
     missingEssentials,
     ambiguitySignals,
     clarifications,
@@ -545,6 +588,8 @@ export function validatePlan(planPath) {
       suggestionsCount: 0,
       portMismatch: null,
       toolchainMismatch: null,
+      missingTypePackages: [],
+      unpinnedCheckRunners: [],
       missingEssentials: [],
       ambiguitySignals: [],
       clarifications: [],
@@ -577,6 +622,8 @@ export function validatePlan(planPath) {
       suggestionsCount: 0,
       portMismatch: null,
       toolchainMismatch: null,
+      missingTypePackages: [],
+      unpinnedCheckRunners: [],
       missingEssentials: [],
       ambiguitySignals: [],
       clarifications: [],
@@ -718,14 +765,29 @@ export function validatePlan(planPath) {
 
   // Toolchain/package consistency check (TypeScript/Vite/React prose vs ## Packages pinning)
   let toolchainMismatch = null;
+  let missingTypePackages = [];
+  let unpinnedCheckRunners = [];
   if (format === 'v0.14+' && contents.has('03_constraints.md')) {
-    toolchainMismatch = checkToolchainPackageConsistency(
-      contents.get('03_constraints.md'),
-      contents.get('04_review_checks.md') ?? ''
-    );
+    const constraintsText = contents.get('03_constraints.md');
+    const checksText = contents.get('04_review_checks.md') ?? '';
+    toolchainMismatch = checkToolchainPackageConsistency(constraintsText, checksText);
     if (toolchainMismatch) {
       warnings.push(
         `Toolchain/package mismatch: 03_constraints.md references TypeScript/Vite/React toolchain without pinning ${toolchainMismatch.missingPackages.join(', ')} in ## Packages (either pin the required packages or explicitly document Node native .ts / zero-build mode when tsc/vite are omitted).`
+      );
+    }
+
+    const typeAndRunnerAudit = checkTypeDefinitionsAndRunners(constraintsText, checksText);
+    missingTypePackages = typeAndRunnerAudit.missingTypePackages;
+    unpinnedCheckRunners = typeAndRunnerAudit.unpinnedCheckRunners;
+    if (missingTypePackages.length > 0) {
+      warnings.push(
+        `Missing TypeScript type packages: 03_constraints.md omits ${missingTypePackages.join(', ')} from ## Packages (either pin them or create minimal local ambient .d.ts files such as src/env.d.ts without adding unlisted packages).`
+      );
+    }
+    if (unpinnedCheckRunners.length > 0) {
+      warnings.push(
+        `Unpinned check runner: 04_review_checks.md invokes ${unpinnedCheckRunners.join(', ')} without pinning it in 03_constraints.md ## Packages (either pin it or adapt checks to Node 26 native .ts execution).`
       );
     }
   }
@@ -775,6 +837,8 @@ export function validatePlan(planPath) {
     suggestionsCount: deferredIdeasCount,
     portMismatch,
     toolchainMismatch,
+    missingTypePackages,
+    unpinnedCheckRunners,
     missingEssentials: [],
     ambiguitySignals: [],
     clarifications,

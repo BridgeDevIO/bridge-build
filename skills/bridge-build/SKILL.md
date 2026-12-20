@@ -43,7 +43,7 @@ Detect which format is present in the project directory (or the file/path the us
 2. Read **all** plan or summary files completely before creating source files or installing packages. Never skim or skip `03_constraints.md` or `04_review_checks.md`.
 3. If `format` is `summary` (no `00_start_here.md` / `00_index.md`), run **Phase 0.5** before Phase 1.
 4. For Build Plans (`v0.14+` / `legacy`), check for:
-   - Missing required files or validator warnings (missing defaults, localhost port mismatches across `02_end_point.md`, `03_constraints.md`, and `04_review_checks.md`, or TypeScript/Vite/React toolchain packages omitted from `## Packages`).
+   - Missing required files or validator warnings (missing defaults, localhost port mismatches across `02_end_point.md`, `03_constraints.md`, and `04_review_checks.md`, TypeScript/Vite/React toolchain or `@types/*` packages omitted from `## Packages`, or `ts-node` invoked in `04_review_checks.md` without being pinned).
    - Blocking questions in `05_open_questions.md` (numbered items or `### Question N` headings) and inline `[NEEDS CLARIFICATION: ...]` markers.
    - Exact pinned versions and out-of-scope rules in `03_constraints.md`, plus any DOM selectors, routes, or function signatures referenced only in `04_review_checks.md`.
 
@@ -101,11 +101,14 @@ Execute tasks in order from `TASKS.md` (or `05_tasks.md` for legacy plans):
 1. **Enforce `03_constraints.md` strictly:**
    - Use the exact language, framework, and package versions specified.
    - Do **not** add unapproved dependencies, auth systems, databases, or cloud services marked out of scope.
+   - **Missing `@types/*` in strict TypeScript plans:** When `03_constraints.md` pins `typescript` (with `react`/`react-dom` or Node built-ins) while omitting `@types/react`, `@types/react-dom`, or `@types/node` and forbidding unlisted packages, do **not** install unlisted `@types/*` packages. Create minimal local ambient `.d.ts` declarations (e.g., `src/env.d.ts`) so `npx tsc --noEmit` passes strictly, and record it once under the single assumption category `ambient-ts-types` in `TASKS.md` / `BUILD_REPORT.json`.
    - If a pinned package version fails to install or has a hard incompatibility, record the exact error and smallest compatible workaround as a one-line deviation note in `TASKS.md`.
 2. **Use declared stand-ins and sample data (`02_end_point.md`):**
    - Whenever the plan specifies a stand-in (mock API, seeded local file, deterministic stub) for a paid service or hardware input, implement that exact stand-in and load the plan's sample data so every screen works out of the box locally.
 3. **Verify every task before marking it done:**
    - Run commands inside the plan's declared runtime (`./.venv` for Python, `cargo` for Rust, `npm` / `npx tsc --noEmit` for TypeScript + Vite when `typescript`/`vite` are pinned in `## Packages`; if `03_constraints.md` omits `typescript`/`vite` while forbidding unlisted packages, follow its documented Node 26 native `.ts` / `stripTypeScriptTypes` / zero-build mode or record a one-line toolchain deviation in `TASKS.md`).
+   - **Unpinned `ts-node` fallback:** If `04_review_checks.md` invokes `npx ts-node` while `ts-node` is omitted from `03_constraints.md ## Packages`, execute checks using Node 26 native TypeScript support (`node --input-type=module -e ...` or `node <file.ts>`) instead of installing `ts-node`, and log the runner adaptation in `TASKS.md`.
+   - **Form validation vs. native browser constraints:** When `02_end_point.md` or `04_review_checks.md` tests invalid strings or out-of-range inputs through a web form (e.g., `0.00`, `1000000.01`, `2026-02-30`), put `noValidate` on `<form>` (and use `type="text"` where malformed date/numeric inputs must reach app validation) so native HTML browser tooltips do not block submission before app validation renders the expected error state.
    - **Windows/PowerShell adaptation:** Adapt POSIX-only shell syntax (`rm -f`, `python3`) cleanly on Windows/PowerShell without altering check semantics (log the OS adaptation in `TASKS.md`). **UTF-8 BOM hazard:** PowerShell 5.1 `Set-Content -Encoding UTF8` writes a UTF-8 BOM that breaks `JSON.parse`, `node`, and `ts-node` on `package.json`, JSON seed/state files, and `.ts` files — always write UTF-8 without BOM (e.g., `[System.IO.File]::WriteAllText($path, $text, [System.Text.UTF8Encoding]::new($false))` or Node/Python).
    - For non-app `workflow` Ventures (agent skills, scripts, or existing-repo patches), default to non-destructive `--dry-run` behavior, never mutate git tags or push to remotes, and verify against declared passing/failing fixtures.
    - Run the task's check, fix errors immediately, and update `TASKS.md` (`[x]` + optional one-line deviation note).
@@ -121,12 +124,14 @@ Before declaring the build complete:
 
 1. Run **every numbered check** in `04_review_checks.md` (or `06_acceptance.md` for legacy plans), in order, against the live local build.
    - Whenever a check specifies opening a web UI or clicking/interacting with UI elements, exercise the live rendered page in a real browser (not just an HTTP `GET /` status `200` check).
+   - **Seed state vs. cumulative state:** Explicitly note whether each click-through check assumes **fresh seed state** or **cumulative state** from prior checks. If an earlier check renamed, edited, or deleted a seeded record that a later check searches or asserts against, reset to clean seed state before running that check (and note the reset in the check log) so sequential state mutation does not cause false failures.
 2. Confirm for each check:
    - Exact command or click-through performed
    - Whether it ran against real input or the plan's declared stand-in
+   - Whether it ran on fresh seed state or cumulative prior-check state
    - Actual observed result vs. expected result (`PASS` / `FAIL`)
 3. If **any** check fails due to an implementation bug, fix the root cause and re-run the affected checks (plus a clean full pass) until every check passes. Never report "done" with an unexecuted check or an unfixed code defect.
-4. **Spec Contradiction Integrity Rule:** If a check in `04_review_checks.md` directly contradicts `02_end_point.md` invariants (e.g., an impossible arithmetic expectation or conflicting localhost port), do **not** corrupt valid product rules to force a literal pass. Preserve `02_end_point.md` correctness, probe `127.0.0.1` cleanly if `localhost` hits IPv6 fallback quirks, report both literal and rule-verified results honestly in Phase 5, and log the exact spec defect under Deviations.
+4. **Spec Contradiction Integrity Rule & `BUILD_REPORT.json` Schema:** If a check in `04_review_checks.md` directly contradicts `02_end_point.md` invariants (e.g., an impossible arithmetic expectation or conflicting localhost port), do **not** corrupt valid product rules to force a literal pass. Preserve `02_end_point.md` correctness, probe `127.0.0.1` cleanly if `localhost` hits IPv6 fallback quirks, report both literal and rule-verified results honestly in Phase 5, and log the exact spec defect under Deviations. When emitting `BUILD_REPORT.json`, keep each check's `status` strictly `"PASS" | "FAIL"` (never custom strings) and include optional `literalStatus` (`"PASS" | "FAIL"`) and `ruleVerified` (`boolean`) fields — e.g., `{ "status": "PASS", "literalStatus": "FAIL", "ruleVerified": true }` for a spec contradiction vs. `{ "status": "FAIL", "ruleVerified": false }` for a real implementation defect.
 5. **Leave-Clean Handoff:**
    - Reset or delete verification-mutated local data files (e.g., `./data/*.json`, local SQLite files, or temp fixtures) so the next cold start boots cleanly from the plan's declared seed/sample data — unless the user explicitly asked to keep the verification test state.
    - Record whether the local dev server was stopped or left running (including its URL/port if running) so you can report it clearly in Phase 5.

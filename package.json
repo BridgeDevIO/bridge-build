@@ -1,6 +1,6 @@
 {
   "name": "bridge-build",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Cross-tool plugin and open spec for turning markdown Build Plans or any project summary document into a verified local alpha with AI coding agents.",
   "type": "module",
   "license": "MIT",

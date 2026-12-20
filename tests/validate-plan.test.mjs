@@ -597,6 +597,8 @@ test('validator catches TypeScript/Vite/React prose vs ## Packages omissions and
       '- `vite@6.2.0`',
       '- `react@19.0.0`',
       '- `react-dom@19.0.0`',
+      '- `@types/react@19.0.0`',
+      '- `@types/react-dom@19.0.0`',
     ].join('\n'),
   });
 
@@ -659,5 +661,109 @@ test('validator catches TypeScript/Vite/React prose vs ## Packages omissions and
     fs.rmSync(properlyPinnedDir, { recursive: true, force: true });
     fs.rmSync(nativeTsZeroBuildDir, { recursive: true, force: true });
     fs.rmSync(outOfScopeMentionDir, { recursive: true, force: true });
+  }
+});
+
+test('validator warns on missing @types/* in strict TS plans and unpinned ts-node in 04_review_checks.md', () => {
+  const missingReactTypesDir = createV014Fixture({
+    '03_constraints.md': [
+      '# Constraints',
+      '',
+      'Write the alpha in TypeScript on Node.js 20+ (with Vite and React) serving on http://localhost:8000 using node:http.',
+      '',
+      '## Packages',
+      '',
+      '- `typescript@7.1.2`',
+      '- `vite@8.4.4`',
+      '- `react@19.3.1`',
+      '- `react-dom@19.3.1`',
+    ].join('\n'),
+  });
+
+  const missingNodeTypesOnlyDir = createV014Fixture({
+    '03_constraints.md': [
+      '# Constraints',
+      '',
+      'Write the alpha in TypeScript on Node.js 20+ (with Vite) serving on http://localhost:8000 using node:http.',
+      '',
+      '## Packages',
+      '',
+      '- `typescript@7.1.2`',
+      '- `vite@8.4.4`',
+    ].join('\n'),
+  });
+
+  const unpinnedTsNodeDir = createV014Fixture({
+    '03_constraints.md': [
+      '# Constraints',
+      '',
+      'Write the alpha in TypeScript on Node.js 20+.',
+      '',
+      '## Packages',
+      '',
+      '- `typescript@7.1.2`',
+      '- `@types/node@26.6.12`',
+    ].join('\n'),
+    '04_review_checks.md': [
+      '# Review checks',
+      '',
+      '### Check 1 (`chk_defaults`)',
+      '',
+      'Steps:',
+      '',
+      'npx ts-node -e "console.log(1)"',
+    ].join('\n'),
+  });
+
+  const pinnedTsNodeDir = createV014Fixture({
+    '03_constraints.md': [
+      '# Constraints',
+      '',
+      'Write the alpha in TypeScript on Node.js 20+.',
+      '',
+      '## Packages',
+      '',
+      '- `typescript@7.1.2`',
+      '- `@types/node@26.6.12`',
+      '- `ts-node@10.9.2`',
+    ].join('\n'),
+    '04_review_checks.md': [
+      '# Review checks',
+      '',
+      '### Check 1 (`chk_defaults`)',
+      '',
+      'Steps:',
+      '',
+      'npx ts-node -e "console.log(1)"',
+    ].join('\n'),
+  });
+
+  try {
+    const reactTypes = validatePlan(missingReactTypesDir);
+    assert.equal(reactTypes.ok, true);
+    assert.deepEqual(reactTypes.missingTypePackages, ['@types/react', '@types/react-dom', '@types/node']);
+    assert.ok(reactTypes.warnings.some((w) => /Missing TypeScript type packages:.*@types\/react, @types\/react-dom, @types\/node/i.test(w)));
+
+    const nodeTypes = validatePlan(missingNodeTypesOnlyDir);
+    assert.equal(nodeTypes.ok, true);
+    assert.deepEqual(nodeTypes.missingTypePackages, ['@types/node']);
+    assert.ok(nodeTypes.warnings.some((w) => /Missing TypeScript type packages:.*@types\/node/i.test(w)));
+
+    const unpinnedRunner = validatePlan(unpinnedTsNodeDir);
+    assert.equal(unpinnedRunner.ok, true);
+    assert.deepEqual(unpinnedRunner.missingTypePackages, []);
+    assert.deepEqual(unpinnedRunner.unpinnedCheckRunners, ['ts-node']);
+    assert.ok(unpinnedRunner.warnings.some((w) => /Unpinned check runner:.*ts-node/i.test(w)));
+
+    const pinnedRunner = validatePlan(pinnedTsNodeDir);
+    assert.equal(pinnedRunner.ok, true);
+    assert.deepEqual(pinnedRunner.missingTypePackages, []);
+    assert.deepEqual(pinnedRunner.unpinnedCheckRunners, []);
+    assert.equal(pinnedRunner.warnings.length, 0);
+  } finally {
+    fs.rmSync(missingReactTypesDir, { recursive: true, force: true });
+    fs.rmSync(missingNodeTypesOnlyDir, { recursive: true, force: true });
+    fs.rmSync(unpinnedTsNodeDir, { recursive: true, force: true });
+    fs.rmSync(pinnedTsNodeDir, { recursive: true, force: true });
   }
 });
