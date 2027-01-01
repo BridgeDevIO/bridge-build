@@ -1,8 +1,8 @@
 {
   "name": "bridge-build",
   "displayName": "BridgeBuild",
-  "version": "0.4.1",
-  "description": "Execute portable markdown Build Plans or synthesize one from any project summary document (PRD, RFC, brief, README) to build a verified local alpha without scope drift.",
+  "version": "0.5.0",
+  "description": "Execute portable markdown Ventures / Build Plans, pull published Ventures directly from Bridge via Remote MCP, or synthesize one from any project summary document (PRD, RFC, brief, README) to build a verified local alpha without scope drift.",
   "logo": ".claude-plugin/icon.png",
   "author": {
     "name": "HyunKi Lee",
@@ -10,7 +10,14 @@
   },
   "homepage": "https://bridgedev.io",
   "repository": "https://github.com/BridgeDevIO/bridge-build",
+  "mcpServers": {
+    "bridge": {
+      "type": "http",
+      "url": "https://mcp.bridgedev.io/mcp"
+    }
+  },
   "suggestedPrompts": [
+    "Pull my latest Venture from Bridge and validate it before building",
     "Validate my Build Plan folder or project summary doc and list any open decisions before building",
     "Run BridgeBuild on this project's Build Plan or PRD.md to build and verify the alpha",
     "Synthesize a Build Plan from PROJECT_SUMMARY.md and validate it strictly"

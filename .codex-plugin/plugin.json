@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bridge-build",
-  "version": "0.4.1",
-  "description": "Execute portable markdown Build Plans or synthesize one from any project summary document (PRD, RFC, brief, README) to build a verified alpha without scope drift.",
+  "version": "0.5.0",
+  "description": "Execute portable markdown Ventures / Build Plans, pull published Ventures directly from Bridge via Remote MCP, or synthesize one from any project summary document (PRD, RFC, brief, README) to build a verified local alpha without scope drift.",
   "author": {
     "name": "BridgeDevIO",
     "url": "https://bridgedev.io"
@@ -10,25 +10,32 @@
   "homepage": "https://bridgedev.io",
   "repository": "https://github.com/BridgeDevIO/bridge-build",
   "license": "MIT",
+  "mcpServers": {
+    "bridge": {
+      "type": "http",
+      "url": "https://mcp.bridgedev.io/mcp"
+    }
+  },
   "keywords": [
     "agents-md",
     "build-plan",
     "spec-driven-development",
     "coding-agent",
     "alpha",
-    "bridge"
+    "bridge",
+    "mcp"
   ],
   "extensions": {
     "com.openai": {
       "requires_local_executor": true,
       "interface": {
         "displayName": "BridgeBuild",
-        "shortDescription": "Build verified alphas from Build Plans",
-        "longDescription": "Validates and executes portable 7-file markdown Build Plans in disciplined Ask, Scoped Build, and Fresh-Eyes Verification phases without scope drift.",
+        "shortDescription": "Pull Bridge Ventures & build verified alphas",
+        "longDescription": "Connects to Bridge via Remote MCP (OAuth 2.1 + PKCE) to pull published 7-file markdown Ventures directly into your workspace and executes them in disciplined Ask, Scoped Build, and Verification phases without scope drift.",
         "developerName": "BridgeDevIO",
         "category": "Developer Tools",
         "capabilities": ["Interactive"],
-        "defaultPrompt": "Validate my Build Plan folder, list open decisions once, and build and verify the alpha."
+        "defaultPrompt": "Pull my latest Venture from Bridge (or validate my local Build Plan), list open decisions once, and build and verify the alpha."
       }
     }
   }

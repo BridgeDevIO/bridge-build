@@ -1,8 +1,8 @@
 {
   "name": "bridge-build",
   "displayName": "BridgeBuild",
-  "version": "0.4.1",
-  "description": "Execute portable markdown Build Plans or synthesize one from any project summary document (PRD, RFC, brief, README) to build a verified local alpha without scope drift.",
+  "version": "0.5.0",
+  "description": "Execute portable markdown Ventures / Build Plans, pull published Ventures directly from Bridge via Remote MCP, or synthesize one from any project summary document (PRD, RFC, brief, README) to build a verified local alpha without scope drift.",
   "author": {
     "name": "HyunKi Lee",
     "url": "https://bridgedev.io"
@@ -14,12 +14,19 @@
   "privacyPolicyUrl": "https://bridgedev.io/legal/privacy",
   "termsOfServiceUrl": "https://bridgedev.io/legal/terms",
   "license": "MIT",
+  "mcpServers": {
+    "bridge": {
+      "type": "http",
+      "url": "https://mcp.bridgedev.io/mcp"
+    }
+  },
   "keywords": [
     "agents-md",
     "build-plan",
     "spec-driven-development",
     "coding-agent",
     "alpha",
-    "bridge"
+    "bridge",
+    "mcp"
   ]
 }

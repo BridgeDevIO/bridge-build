@@ -39,6 +39,28 @@ Run `npx skills add BridgeDevIO/bridge-build`, or copy [`.cursor/rules/bridge-bu
 
 ---
 
+## Step-by-Step: Pull a Venture from Bridge (Remote MCP — Optional)
+
+BridgeBuild includes an **optional** read-only Remote MCP server (`https://mcp.bridgedev.io/mcp`) using standard **OAuth 2.1 + PKCE** — **zero CLI and zero local scripts**. Local Venture files and project summaries still run 100% offline with no sign-in required.
+
+### Sample Walkthrough (Claude Code, Antigravity, Cursor, or OpenAI Codex)
+1. **Install BridgeBuild** using one of the commands above (the plugin manifest auto-registers the `bridge` Remote MCP server at `https://mcp.bridgedev.io/mcp`).
+2. **Open an empty folder** (or an existing repository) in your coding agent and send a prompt:
+   > *"Pull my latest Venture from Bridge and build the alpha."*
+3. **Sign in once (browser OAuth 2.1 + PKCE):**
+   - Your coding agent opens `https://bridgedev.io/oauth/bridge-mcp` in your browser.
+   - Sign in with your existing **Bridge** account and click **Approve access** (`ventures:read` — strictly read-only).
+   - Your browser redirects back to your IDE/agent automatically. Your Bridge password and Firebase token are never shared with the agent.
+4. **Pick your Venture:**
+   - The agent calls `list_spaces` and `list_ventures`, lists your published Ventures, and asks which one to pull.
+   - Once you pick one, the agent calls `get_venture_files` to write `AGENTS.md` + `00_start_here.md`..`06_research.md` into your workspace.
+5. **Answer Open Decisions once & build:**
+   - BridgeBuild validates the Venture, surfaces any blocking `05_open_questions.md` decisions in a single numbered batch (or type `defaults`), builds the alpha against `03_constraints.md`, and verifies every check in `04_review_checks.md`.
+6. **Manage or revoke access anytime:**
+   - In the **Bridge app → Settings → Connected apps**, view every connected coding agent (with last-used timestamp) and tap **Revoke** to invalidate its token immediately.
+
+---
+
 ## Why BridgeBuild?
 
 Handing a coding agent a vague prompt or a sprawling 40-page doc usually leads to the same failure modes: unapproved packages, half-wired UI buttons, silent assumptions, and claiming "done" without running end-to-end checks.
