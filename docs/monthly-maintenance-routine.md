@@ -19,7 +19,7 @@ This runbook governs the recurring monthly maintenance cycle for **`BridgeDevIO/
 
 ## 2. Step 1 — Monthly Intake Checklist
 
-Before changing any file, collect signals from all four sources and convert valid items into concrete, testable improvement tasks:
+Before changing any file, collect signals from all five sources and convert valid items into concrete, testable improvement tasks:
 
 1. **GitHub Issues & Friction Logs (`BridgeDevIO/bridge-build`):**
    - Inspect open `[Friction]`, `[Bug]`, and `[Spec]` issues since the last cycle.
@@ -31,6 +31,10 @@ Before changing any file, collect signals from all four sources and convert vali
 4. **Host Harness & Directory Drift:**
    - Verify manifest compatibility across `plugin.json` (Antigravity), `.claude-plugin/` + `plugins/claude-bridge-build/` (Claude Code), `.codex-plugin/plugin.json` (Codex), `.cursor/rules/bridge-build.mdc` (Cursor), and `skills.sh` (`npx skills add BridgeDevIO/bridge-build`).
    - Run `claude plugin validate ./plugins/claude-bridge-build` and `npm test`.
+5. **Directory Telemetry, Listing Status & Web Feedback Intake (Read-Only):**
+   - **Claude Code Official Directory** (`https://claude.ai/directory/manage/plugins/399fdf72-3727-4a0d-a016-00d62e0afde6`): record installs, load error rate, failed installs, health status, and any new validation or policy warnings.
+   - **Other directories:** verify live listing & install counts on `skills.sh` (`npx --yes skills find bridge-build`), Cursor Community Directory (`https://grok-build.directory/plugins/bridge-build`), and Google Antigravity Marketplace (`search_marketplace`).
+   - **Web feedback & review notices:** check `gmail readonly search` (`ops@bridgedev.io`) and any `[BridgeBuild]`-tagged submissions routed from `bridgedev.io/feedback` (`hello@bridgedev.io` / `support@bridgedev.io`) for user friction or directory review updates.
 
 ---
 
