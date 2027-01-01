@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-31
+
+### Added
+- **Bridge Remote MCP v1 — Sign In & Pull Ventures (Epic M4):**
+  - Wired optional read-only Remote HTTP MCP server (`https://mcp.bridgedev.io/mcp`, OAuth 2.1 + PKCE `S256`, `ventures:read` scope) across all plugin manifests (`plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`, `plugins/claude-bridge-build/.claude-plugin/plugin.json`) plus `.mcp.json` and `plugins/claude-bridge-build/.mcp.json` — with zero local scripts and zero runtime dependencies.
+  - Updated `skills/bridge-build/SKILL.md` (and byte-identical `plugins/claude-bridge-build/skills/bridge-build/SKILL.md`) and `.cursor/rules/bridge-build.mdc` Phase 0 to preserve offline-first local intake while supporting direct Venture pulls via `list_spaces`, `list_ventures`, and `get_venture_files`.
+  - Added step-by-step sample instructions for pulling a Venture from Bridge in `README.md` and `plugins/claude-bridge-build/README.md`.
+
 ## [0.4.1] - 2026-12-20
 
 ### Added
